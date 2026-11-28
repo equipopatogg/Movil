@@ -12,7 +12,7 @@ Versión semántica en `app/build.gradle.kts` (`appVersionName`); el `versionCod
 
 ## 1.0.0 — 2026-11-19
 - Fijación de certificados para la API y reglas Semgrep nuevas (logs sensibles, archivos públicos, TrustManager vacío, WebView con archivos).
-- Pruebas de seguridad de todas las operaciones de juego y cuenta (`PlaySecurityTest`, `AccountSecurityTest`, `NetworkSecurityConfigTest`) e integración de los 61 endpoints (`docs/pruebas/matriz-endpoints.md`).
+- Pruebas de seguridad de todas las operaciones de juego y cuenta (`PlaySecurityTest`, `AccountSecurityTest`, `NetworkSecurityConfigTest`) e integración de las 62 llamadas a la API, 60 rutas distintas (`docs/pruebas/matriz-endpoints.md`).
 - Pruebas instrumentadas sin sesión previa; versión 1.0.0 y entrega a Google Play preparada.
 
 ## 0.4.0 — 2026-11-18

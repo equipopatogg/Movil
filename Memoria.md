@@ -269,7 +269,7 @@ Pruebas nuevas: `VoteBlockedReasonTest`, `PlayApiTest.PL_09_avatarPhotoUploadsMu
 - Endpoints que no tenían prueba: `PlayRoutesApiTest` (avisos leído/todos/borrar, compromisos, partidas confirmar/disputar/resolver, iniciar torneo, resultado y resolución del jurado, ranking, fama, tramposos, detalle de torneo y partida, verificar y reenviar correo).
 - Unitarias por operación: `PlayRulesTest` y `AccountRulesTest`.
 - `docs/pruebas/matriz-endpoints.md` (generada con `scripts/matriz-endpoints.py`): los 62 endpoints con sus pruebas unitarias, de integración y de seguridad.
-- Versión 1.0.0; `versionCode` = número de ejecución de CI + 100 (`docs/versiones.md`). Firma de subida opcional por variables de entorno y flujo de entrega a Google Play en `docs/cd/android-release.yml` (copiar a `.github/workflows`).
+- Versión 1.1.0 (antes 1.0.0); `versionCode` = número de ejecución de CI + 100 (`docs/versiones.md`). Firma de subida opcional por variables de entorno y flujo de entrega a Google Play en `docs/cd/android-release.yml` (copiar a `.github/workflows`).
 - `.mcp.json` con el MCP de Figma usado para llevar el prototipo a Compose.
 
 ## Auditoría v2 con OpenCode — segunda pasada — 2026-11-19

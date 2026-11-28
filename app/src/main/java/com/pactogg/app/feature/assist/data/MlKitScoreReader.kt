@@ -12,7 +12,6 @@ import kotlinx.coroutines.withContext
 
 /**
  * PL-14 (ML): reconocimiento de texto de ML Kit con el modelo incluido en la app.
- * Corre en el teléfono: la foto no sale del dispositivo para leer el marcador.
  */
 class MlKitScoreReader {
     suspend fun read(jpeg: ByteArray): Pair<Int, Int>? = withContext(Dispatchers.Default) {
