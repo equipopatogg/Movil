@@ -64,6 +64,7 @@ class ApiTestFixture : AutoCloseable {
     val products: ApiProductRepository
     val social: ApiSocialRepository
     val play: com.pactogg.app.feature.play.data.ApiPlayRepository
+    val manage: com.pactogg.app.feature.manage.data.ApiManageRepository
     init {
         val certificate = HeldCertificate.Builder().commonName("localhost")
             .addSubjectAlternativeName("localhost").addSubjectAlternativeName("127.0.0.1")
@@ -83,6 +84,8 @@ class ApiTestFixture : AutoCloseable {
         social = ApiSocialRepository(api, sessions)
         play = com.pactogg.app.feature.play.data.ApiPlayRepository(
             retrofit.create(com.pactogg.app.feature.play.data.PlayApi::class.java), sessions)
+        manage = com.pactogg.app.feature.manage.data.ApiManageRepository(
+            retrofit.create(com.pactogg.app.feature.manage.data.ManageApi::class.java), sessions)
     }
     suspend fun prepare(signedIn: Boolean = true) {
         if (signedIn) store.saved = Session(Account(UserId, "qa@example.com", "Player"), Access, Refresh, 100000)

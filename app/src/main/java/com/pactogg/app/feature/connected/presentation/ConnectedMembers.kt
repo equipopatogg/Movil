@@ -1,5 +1,7 @@
 package com.pactogg.app.feature.connected.presentation
 
+import com.pactogg.app.feature.manage.presentation.ManageSection
+import com.pactogg.app.feature.manage.presentation.openManage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pactogg.app.R
+import com.pactogg.app.core.designsystem.LinkCard
 import com.pactogg.app.core.designsystem.ButtonKind
 import com.pactogg.app.core.designsystem.EmptyState
 import com.pactogg.app.core.designsystem.AvatarBadge
@@ -27,6 +30,9 @@ import com.pactogg.app.feature.play.presentation.MemberSafety
 fun ConnectedMembers(state: ConnectedState, model: ConnectedViewModel) {
     MakePage("Tu squad", state.group?.name ?: "Selecciona un grupo", onBack = { model.back() }) {
         if (state.group != null) {
+            LinkCard("Administrar grupo", "Puntos, roles, código, reportes e historial", R.drawable.ic_pacto_shield) {
+                model.openManage(ManageSection.GROUP)
+            }
             MakeField("Buscar por apodo", state.social.memberQuery, model::memberSearch)
             MakeButton("Buscar miembros", ButtonKind.Ghost, enabled = !state.busy) { model.loadMembers() }
             if (state.social.members.loaded && state.social.members.items.isEmpty()) {

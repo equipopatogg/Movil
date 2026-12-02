@@ -2,6 +2,11 @@
 
 Versión semántica en `app/build.gradle.kts` (`appVersionName`); el `versionCode` lo pone CI. Cada versión publicada lleva una etiqueta `vX.Y.Z` en Git. Política completa en `docs/versiones.md`.
 
+## Sin publicar
+- Gestión completa (PL-16): la app usa 94 de 97 operaciones del backend (las 3 restantes son de infraestructura). Cuenta y seguridad (cambiar contraseña, avisos por tipo, aviso de privacidad, logros), administración del grupo (reglas, código, roles, expulsar, reportes, historial, salir y eliminar), editar/cancelar/repetir retos, reemplazar o borrar evidencias, guardar en la Fama, y editar/invitar/cancelar torneos con bracket completo.
+- Pruebas nuevas: `ManageRulesTest`, `ManageApiTest`, `ManageSecurityTest`.
+- Mensaje para contraseñas filtradas (`PASSWORD_COMPROMISED`).
+
 ## 1.1.0 — 2026-11-26
 - ML en la app: al reportar el resultado de una partida, ML Kit lee el marcador de la captura en el teléfono (PL-14).
 - IA generativa en la app: "Ideas con IA" en Explorar con Gemini (Firebase AI Logic); solo se envía el nombre del juego (PL-14).

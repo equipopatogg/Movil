@@ -33,6 +33,8 @@ import com.pactogg.app.feature.play.presentation.AvatarPicker
 import com.pactogg.app.feature.play.presentation.DeleteAccountCard
 import com.pactogg.app.feature.connected.domain.Profile
 import com.pactogg.app.feature.onboarding.TutorialViewModel
+import com.pactogg.app.feature.manage.presentation.ManageSection
+import com.pactogg.app.feature.manage.presentation.openManage
 import com.pactogg.app.ui.theme.PactoCyan
 
 /** Perfil según la maqueta (`Profile`): identidad, palabra, accesos, privacidad y cierre de sesión. */
@@ -81,6 +83,8 @@ fun ConnectedProfile(state: ConnectedState, model: ConnectedViewModel) {
         LinkCard("Palabra y ranking", "Ranking, libro de compromisos, fama e integridad", R.drawable.ic_pacto_trophy) {
             model.navigate(ConnectedRoute.STANDINGS)
         }
+        LinkCard("Cuenta y seguridad", "Contraseña, avisos por tipo, privacidad y logros",
+            R.drawable.ic_pacto_user) { model.openManage(ManageSection.ACCOUNT) }
         LinkCard("Privacidad y seguridad", "Cómo se protege tu palabra", R.drawable.ic_pacto_shield) {
             privacy = !privacy
         }

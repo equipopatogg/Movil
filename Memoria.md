@@ -268,7 +268,7 @@ Pruebas nuevas: `VoteBlockedReasonTest`, `PlayApiTest.PL_09_avatarPhotoUploadsMu
 - Seguridad de todos los flujos PL: `PlaySecurityTest` recorre las 35 operaciones del módulo de juego (sin sesión no sale ninguna petición; sesión revocada se borra y no filtra tokens; ids manipulados se rechazan en el teléfono; las escrituras no se repiten solas tras renovar). `AccountSecurityTest` cubre push, recuperar contraseña, Google y correo verificado.
 - Endpoints que no tenían prueba: `PlayRoutesApiTest` (avisos leído/todos/borrar, compromisos, partidas confirmar/disputar/resolver, iniciar torneo, resultado y resolución del jurado, ranking, fama, tramposos, detalle de torneo y partida, verificar y reenviar correo).
 - Unitarias por operación: `PlayRulesTest` y `AccountRulesTest`.
-- `docs/pruebas/matriz-endpoints.md` (generada con `scripts/matriz-endpoints.py`): los 62 endpoints con sus pruebas unitarias, de integración y de seguridad.
+- `docs/pruebas/matriz-endpoints.md` (generada con `scripts/matriz-endpoints.py`): los endpoints que consume la app con sus pruebas unitarias, de integración y de seguridad.
 - Versión 1.1.0 (antes 1.0.0); `versionCode` = número de ejecución de CI + 100 (`docs/versiones.md`). Firma de subida opcional por variables de entorno y flujo de entrega a Google Play en `docs/cd/android-release.yml` (copiar a `.github/workflows`).
 - `.mcp.json` con el MCP de Figma usado para llevar el prototipo a Compose.
 
@@ -287,3 +287,10 @@ Pruebas nuevas: `VoteBlockedReasonTest`, `PlayApiTest.PL_09_avatarPhotoUploadsMu
 - Aviso de root en "Privacidad y seguridad" (MASVS-RESILIENCE parcial).
 - `docs/seguridad/owasp-mobile-top10.md` y `docs/seguridad/porcentaje-seguridad.md` (91.9 %, 0 vulnerabilidades críticas como criterio de compuerta).
 - Tutorial de primer uso (PL-15).
+
+## Gestión completa (PL-16) — 2026-12-01
+- La app usa 94 de las 97 operaciones del backend; las 3 restantes (`GET /`, `/health`, `/health/ready`) son de infraestructura.
+- Nueva pantalla de gestión (`feature/manage`): cuenta y seguridad, administración del grupo, gestión de retos y de torneos. Spec en `specs/PL-16-gestion-completa/spec.md`.
+- Cambiar contraseña guarda la sesión nueva que entrega el servidor (las demás se cierran).
+- Mensaje para `422 PASSWORD_COMPROMISED` del backend 1.2.0.
+

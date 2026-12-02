@@ -28,4 +28,10 @@ interface AccountApi {
 
     @POST("api/v1/auth/reset-password")
     suspend fun resetPassword(@Body body: ResetPasswordRequest): Response<Envelope<ResetPasswordResponse>>
+
+    /** Cambio con la contraseña actual (spec PL-16). Revoca las demás sesiones y devuelve una sesión nueva. */
+    @POST("api/v1/users/me/password")
+    suspend fun changePassword(@Header("Authorization") bearer: String,
+        @Body body: com.pactogg.app.feature.auth.data.ChangePasswordRequest):
+        Response<Envelope<SessionDto>>
 }

@@ -56,6 +56,7 @@ internal fun ConnectedViewModel.back() {
         ConnectedRoute.MATCH -> ConnectedRoute.TOURNAMENT_PLAY
         ConnectedRoute.TOURNAMENT_PLAY, ConnectedRoute.TOURNAMENT_NEW -> ConnectedRoute.TOURNAMENTS
         ConnectedRoute.VOICE -> ConnectedRoute.CREATE
+        ConnectedRoute.MANAGE -> com.pactogg.app.feature.manage.presentation.manageReturn(state.value.manageSection)
         else -> ConnectedRoute.HOME
     })
 }

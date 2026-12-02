@@ -506,7 +506,8 @@
       "com.pactogg.app.core.session.AccountRulesTest",
       "com.pactogg.app.feature.assist.ScoreParserTest",
       "com.pactogg.app.feature.assist.AiIdeasViewModelTest",
-      "com.pactogg.app.feature.onboarding.TutorialTest"
+      "com.pactogg.app.feature.onboarding.TutorialTest",
+      "com.pactogg.app.feature.manage.ManageRulesTest"
     ],
     "integration": [
       "com.pactogg.app.integration.ApiIntegrationTest",
@@ -535,7 +536,8 @@
       "com.pactogg.app.core.push.DeviceApiTest",
       "com.pactogg.app.feature.auth.recovery.PasswordRecoveryApiTest",
       "com.pactogg.app.core.offline.OfflineCacheTest",
-      "com.pactogg.app.feature.play.PlayRoutesApiTest"
+      "com.pactogg.app.feature.play.PlayRoutesApiTest",
+      "com.pactogg.app.feature.manage.ManageApiTest"
     ],
     "security": [
       "com.pactogg.app.core.network.ApiClientFactoryTest",
@@ -563,7 +565,8 @@
       "com.pactogg.app.core.session.AccountSecurityTest",
       "com.pactogg.app.core.network.NetworkSecurityConfigTest",
       "com.pactogg.app.feature.assist.IdeaPromptTest",
-      "com.pactogg.app.core.security.DeviceIntegrityTest"
+      "com.pactogg.app.core.security.DeviceIntegrityTest",
+      "com.pactogg.app.feature.manage.ManageSecurityTest"
     ]
   },
   "required_regressions": {

@@ -1,5 +1,7 @@
 package com.pactogg.app.feature.connected.presentation
 
+import com.pactogg.app.feature.manage.presentation.ManageSection
+import com.pactogg.app.feature.manage.presentation.openManage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pactogg.app.R
+import com.pactogg.app.core.designsystem.LinkCard
 import com.pactogg.app.core.designsystem.ButtonKind
 import com.pactogg.app.core.designsystem.DateTimeField
 import com.pactogg.app.core.designsystem.EmptyState
@@ -127,6 +130,9 @@ fun ConnectedContract(state: ConnectedState, model: ConnectedViewModel) {
         if (contract == null) {
             EmptyState("No hay reto abierto.", "Ábrelo desde el tablero de tu grupo.", R.drawable.ic_pacto_shield)
             return@MakePage
+        }
+        LinkCard("Gestionar reto", "Editar, cancelar, evidencias o repetirlo", R.drawable.ic_pacto_vote) {
+            model.openManage(ManageSection.CONTRACT)
         }
         MakeCard {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -49,6 +49,11 @@ private val ApiMessages = mapOf(
     "INVALID_GOOGLE_TOKEN" to "Google no confirmó tu cuenta. Intenta de nuevo o usa otra cuenta.",
     "GOOGLE_AUTH_UNAVAILABLE" to "El acceso con Google no está disponible por ahora. Usa tu correo y contraseña.",
     "NICKNAME_REQUIRED" to "Es tu primera vez: elige un apodo para terminar tu cuenta.",
+    "PASSWORD_COMPROMISED" to "Esa contraseña es muy común o apareció en filtraciones. Usa una frase distinta.",
+    "OWNER_CANNOT_LEAVE" to "Creaste este grupo: no puedes salir. Puedes eliminarlo o pasarle la " +
+        "administración a alguien.",
+    "NOT_GROUP_OWNER" to "Solo quien creó el grupo puede eliminarlo.",
+    "VOTING_STARTED" to "El jurado ya empezó a votar: la evidencia ya no se puede cambiar.",
     "EMAIL_NOT_VERIFIED" to "Verifica tu correo para crear o unirte a un grupo. Abre el enlace que te mandamos " +
         "o toca \"Reenviar correo\".",
     "EMAIL_ALREADY_VERIFIED" to "Tu correo ya está verificado.",

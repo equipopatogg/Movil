@@ -1,5 +1,7 @@
 package com.pactogg.app.feature.play.presentation
 
+import com.pactogg.app.feature.manage.presentation.ManageSection
+import com.pactogg.app.feature.manage.presentation.openManage
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pactogg.app.R
+import com.pactogg.app.core.designsystem.LinkCard
 import com.pactogg.app.core.designsystem.ButtonKind
 import com.pactogg.app.core.designsystem.DateTimeField
 import com.pactogg.app.core.designsystem.EmptyState
@@ -110,6 +113,9 @@ internal fun TournamentPlayScreen(state: ConnectedState, model: ConnectedViewMod
         TournamentGroups(tournament)
         TournamentActions(state, model, tournament, organizer, mine) { leaving = true }
         Bracket(tournament) { if (!state.busy) model.openMatch(it.id) }
+        LinkCard("Gestionar torneo", "Bracket, editar, invitar grupos o cancelar", R.drawable.ic_pacto_trophy) {
+            model.openManage(ManageSection.TOURNAMENT)
+        }
         SafetyNote("Cada resultado lo confirma el grupo rival antes de avanzar de ronda.")
         MakeButton("Actualizar", ButtonKind.Ghost, enabled = !state.busy) { model.openTournament(tournament.id) }
     }
