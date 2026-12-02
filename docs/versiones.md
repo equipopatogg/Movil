@@ -28,7 +28,7 @@ Fecha de preparación: 2026-10-29. Fuente ejecutable: Movil/gradle/libs.versions
 | cyclonedx | 3.5.1 |
 
 Gradle Wrapper 9.5.0, compileSdk 36.1, targetSdk 36, minSdk 24, bytecode JVM 17.
-La versión de aplicación es **1.0.0**. El `versionCode` lo pone CI: número de ejecución de GitHub Actions + 100 (en local vale 100). Así cada APK/AAB que sale de CI tiene un código mayor que el anterior, como pide Play.
+La versión de aplicación es **1.1.0** (2026-11-26: ML Kit, Ideas con IA, tutorial). El `versionCode` lo pone CI: número de ejecución de GitHub Actions + 100 (en local vale 100). Así cada APK/AAB que sale de CI tiene un código mayor que el anterior, como pide Play.
 Lint conserva advertencias como errores salvo avisos de versiones más nuevas/target más nuevo: las actualizaciones se revisan expresamente. No se desactivaron controles de seguridad de código o manifiesto.
 
 ## Matriz de versionamiento y compatibilidad previa a nuevos desarrollos
@@ -63,7 +63,7 @@ Sin cambiar versiones: graphics-path y DataStore cumplen la inspección actual L
 
 | Elemento | Valor | Regla |
 |---|---|---|
-| versionName | 1.0.0 | Semántico. Se cambia a mano en `app/build.gradle.kts` (`appVersionName`): parche = arreglos, menor = funciones nuevas, mayor = cambio incompatible. |
+| versionName | 1.1.0 | Semántico. Se cambia a mano en `app/build.gradle.kts` (`appVersionName`): parche = arreglos, menor = funciones nuevas, mayor = cambio incompatible. |
 | versionCode | `GITHUB_RUN_NUMBER + 100` | Lo calcula Gradle en cada ejecución de CI; nunca baja y no hay que editarlo. En local queda en 100. |
 | Versión reportada al servidor | `BuildConfig.VERSION_NAME` | La app la manda al registrar el teléfono para push (`app_version`). |
 | Contrato con el backend | `api/openapi.yaml` del repositorio backend | La app consume solo rutas `/api/v1`; un cambio incompatible exige `/api/v2`. |

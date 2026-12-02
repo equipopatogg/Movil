@@ -1,6 +1,6 @@
 # Pipeline Android — preparación local y evidencia
 
-Un solo disparador en [android-ci.yml](../../.github/workflows/android-ci.yml), con escáneres reutilizados en [android-security.yml](../../.github/workflows/android-security.yml). Segundo archivo es workflow_call, sin push/PR propios: no dispara duplicados. Preparado para PR, push y ejecución manual. Sin CD, Docker de aplicación, despliegue backend ni Play.
+Un solo disparador en [android-ci.yml](../../.github/workflows/android-ci.yml), con escáneres reutilizados en [android-security.yml](../../.github/workflows/android-security.yml). Segundo archivo es workflow_call, sin push/PR propios: no dispara duplicados. Preparado para PR, push y ejecución manual. El CD a Google Play es aparte: [android-release.yml](../../.github/workflows/android-release.yml) corre con cada etiqueta `v*`, firma el AAB y lo sube a la pista de pruebas (`docs/entrega/google-play.md`). Este pipeline no tiene Docker de aplicación ni despliegue del backend.
 
 ```mermaid
 flowchart LR

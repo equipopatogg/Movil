@@ -11,3 +11,7 @@ class ResetPasswordRequest(val token: String, @SerialName("new_password") val ne
 
 @Serializable
 class ResetPasswordResponse(@SerialName("password_reset") val passwordReset: Boolean = false)
+
+@Serializable
+class ChangePasswordRequest(@SerialName("current_password") val currentPassword: String,
+    @SerialName("new_password") val newPassword: String)

@@ -15,6 +15,8 @@ enum class ConnectedRoute {
     JURY, VOTE, NOTIFICATIONS, STANDINGS, TOURNAMENT_NEW, TOURNAMENT_PLAY, MATCH, VOICE,
     // Spec PL-06: Explorar abre el catálogo local de ideas.
     EXPLORE,
+    // Spec PL-16: gestión de cuenta, grupo, reto y torneo con los endpoints que faltaban.
+    MANAGE,
 }
 
 data class FailureDiagnostic(val status: Int, val code: String, val requestId: String?)
@@ -51,4 +53,6 @@ data class ConnectedState(
     val hasMore: Boolean = false,
     val selectedTournament: Tournament? = null,
     val play: PlayState = PlayState(),
+    /** Qué abre la pantalla de gestión (nombre de `ManageSection`). */
+    val manageSection: String = "ACCOUNT",
 )

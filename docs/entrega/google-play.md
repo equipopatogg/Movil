@@ -7,7 +7,7 @@
 | Responsable | Diego Salinas (cuenta de desarrollador del equipo) |
 | Estado | Prueba cerrada con testers (subida el 12-nov-2026). Google pide 12 testers durante 14 días seguidos antes de abrir producción |
 | Firma | Firma de la app administrada por Google Play; el equipo sube con su llave de subida |
-| Versión | `versionName` 1.0.0; `versionCode` = número de ejecución de CI + 100 (`docs/versiones.md`) |
+| Versión | `versionName` 1.1.0; `versionCode` = número de ejecución de CI + 100 (`docs/versiones.md`) |
 | Aviso de privacidad | https://black-river-065cb1710.6.azurestaticapps.net/privacidad |
 | Eliminar cuenta (formulario de Play) | https://black-river-065cb1710.6.azurestaticapps.net/privacidad#eliminar-cuenta |
 
