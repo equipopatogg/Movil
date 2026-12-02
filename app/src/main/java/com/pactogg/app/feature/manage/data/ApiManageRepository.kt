@@ -1,6 +1,5 @@
 package com.pactogg.app.feature.manage.data
 
-import com.pactogg.app.core.network.ApiFailure
 import com.pactogg.app.core.network.checked
 import com.pactogg.app.core.network.failure
 import com.pactogg.app.core.session.SessionManager
@@ -23,11 +22,7 @@ import com.pactogg.app.feature.manage.domain.PushPreferences
 import com.pactogg.app.feature.manage.domain.ReportRow
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
@@ -254,37 +249,3 @@ class ApiManageRepository(private val api: ManageApi, private val sessions: Sess
                 it.text("status"))
         }
 }
-
-// ---------------------------------------------------------------- Lectura tolerante del JSON
-
-private fun invalid(): Nothing = throw ApiFailure(0, "INVALID_RESPONSE")
-
-internal fun JsonElement.obj(): JsonObject = this as? JsonObject ?: invalid()
-
-internal fun JsonElement.rows(): List<JsonObject> =
-    (this as? JsonArray)?.map { it as? JsonObject ?: invalid() } ?: invalid()
-
-internal fun JsonObject.child(key: String): JsonObject = this[key] as? JsonObject ?: JsonObject(emptyMap())
-
-internal fun JsonObject.array(key: String): List<JsonObject> =
-    (this[key] as? JsonArray)?.map { it as? JsonObject ?: invalid() } ?: emptyList()
-
-internal fun JsonObject.optional(key: String): String? =
-    (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
-
-internal fun JsonObject.text(key: String): String = optional(key).orEmpty()
-
-internal fun JsonObject.nullableNumber(key: String): Int? = (this[key] as? JsonPrimitive)?.intOrNull
-
-internal fun JsonObject.number(key: String): Int = nullableNumber(key) ?: 0
-
-private fun JsonObject.flag(key: String): Boolean = (this[key] as? JsonPrimitive)?.booleanOrNull ?: true
-
-private fun JsonObject.preferences() = PushPreferences(flag("retos"), flag("votos"), flag("torneos"),
-    flag("compromisos"))
-
-private fun JsonObject.groupInfo() = GroupSettingsInfo(text("name"), text("invite_code"),
-    (this["invite_active"] as? JsonPrimitive)?.booleanOrNull ?: true, child("settings").number("jurors"))
-
-private fun JsonObject.movement() = PointsMovement(text("id"), text("type"), number("amount"),
-    number("balance_after"), text("ref_type"), text("created_at"))

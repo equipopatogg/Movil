@@ -48,6 +48,14 @@ private fun closedRoute(section: ManageSection): ConnectedRoute = when (section)
     ManageSection.ACCOUNT -> ConnectedRoute.PROFILE
 }
 
+/** Título y subtítulo de la página según lo que se administra. */
+private fun manageTitle(section: ManageSection, state: ConnectedState): Pair<String, String> = when (section) {
+    ManageSection.ACCOUNT -> "Cuenta y seguridad" to "Contraseña, avisos, privacidad y logros"
+    ManageSection.GROUP -> "Administrar grupo" to (state.group?.name ?: "Tu grupo")
+    ManageSection.CONTRACT -> "Gestionar reto" to (state.contract?.game ?: "Reto")
+    ManageSection.TOURNAMENT -> "Gestionar torneo" to (state.play.tournament?.game ?: "Torneo")
+}
+
 @Composable
 fun ManageScreen(state: ConnectedState, model: ConnectedViewModel, manage: ManageViewModel = viewModel()) {
     val ui by manage.state.collectAsStateWithLifecycle()
@@ -61,12 +69,7 @@ fun ManageScreen(state: ConnectedState, model: ConnectedViewModel, manage: Manag
         }
     }
     LaunchedEffect(section) { manage.dismissMessages() }
-    val (title, subtitle) = when (section) {
-        ManageSection.ACCOUNT -> "Cuenta y seguridad" to "Contraseña, avisos, privacidad y logros"
-        ManageSection.GROUP -> "Administrar grupo" to (state.group?.name ?: "Tu grupo")
-        ManageSection.CONTRACT -> "Gestionar reto" to (state.contract?.game ?: "Reto")
-        ManageSection.TOURNAMENT -> "Gestionar torneo" to (state.play.tournament?.game ?: "Torneo")
-    }
+    val (title, subtitle) = manageTitle(section, state)
     MakePage(title, subtitle, onBack = { model.back() }) {
         ManageMessages(ui, manage)
         when (section) {
