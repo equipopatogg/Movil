@@ -506,6 +506,7 @@
       "com.pactogg.app.core.session.AccountRulesTest",
       "com.pactogg.app.feature.assist.ScoreParserTest",
       "com.pactogg.app.feature.assist.AiIdeasViewModelTest",
+      "com.pactogg.app.feature.assist.OcrLifetimeTest",
       "com.pactogg.app.feature.onboarding.TutorialTest",
       "com.pactogg.app.feature.manage.ManageRulesTest"
     ],
@@ -571,6 +572,10 @@
   },
   "required_regressions": {
     "unit": [
+      {
+        "class": "com.pactogg.app.feature.assist.OcrLifetimeTest",
+        "name": "leavingDuringReadKeepsNativeResourcesUntilCallback"
+      },
       {
         "class": "com.pactogg.app.feature.connected.presentation.ConnectedFlowTest",
         "name": "invalidFormsNeverCallRepositories"
