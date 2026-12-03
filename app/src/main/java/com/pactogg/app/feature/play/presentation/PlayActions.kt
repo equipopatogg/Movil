@@ -33,7 +33,7 @@ fun onPlayRoute(model: ConnectedViewModel, route: ConnectedRoute) {
     }
 }
 
-private fun ConnectedViewModel.updatePlay(change: (PlayState) -> PlayState) =
+internal fun ConnectedViewModel.updatePlay(change: (PlayState) -> PlayState) =
     mutable.update { it.copy(play = change(it.play)) }
 
 /** Consultas de fondo para el inicio: si fallan no muestran error ni bloquean botones. */
@@ -284,13 +284,15 @@ fun ConnectedViewModel.openMatch(id: String) = perform {
 
 fun ConnectedViewModel.scores(first: String, second: String) {
     if (!state.value.busy) updatePlay { it.copy(scoreFirst = first.filter(Char::isDigit).take(3),
-        scoreSecond = second.filter(Char::isDigit).take(3)) }
+        scoreSecond = second.filter(Char::isDigit).take(3), autoFirst = it.autoFirst && first == it.scoreFirst,
+        autoSecond = it.autoSecond && second == it.scoreSecond) }
 }
 
 fun ConnectedViewModel.prepareReportPhoto(read: suspend () -> PreparedPhoto) = perform {
-    mutable.value.play.reportPhoto?.clear()
     val photo = read()
-    updatePlay { it.copy(reportPhoto = photo) }
+    mutable.value.play.reportPhoto?.clear()
+    updatePlay { it.copy(reportPhoto = photo, scoreFirst = if (it.autoFirst) "" else it.scoreFirst,
+        scoreSecond = if (it.autoSecond) "" else it.scoreSecond, autoFirst = false, autoSecond = false) }
 }
 
 fun ConnectedViewModel.reportMatch() {
@@ -360,12 +362,13 @@ fun ConnectedViewModel.resolveMatch(winnerGroupId: String) {
 // ------------------------------------------------------------------ Voz (PL-05)
 
 fun ConnectedViewModel.phrase(value: String) {
-    if (!state.value.busy) updatePlay { it.copy(phrase = value.take(300), voiceDraft = null) }
+    updatePlay { it.copy(phrase = value.take(300), voiceDraft = null) }
 }
 
-fun ConnectedViewModel.parsePhrase() {
-    val group = state.value.group ?: return
+fun ConnectedViewModel.parsePhrase(nowMillis: Long = System.currentTimeMillis()) {
+    val group = state.value.group?.takeIf { state.value.play.voiceRetryAt <= nowMillis } ?: return
     val text = state.value.play.phrase.trim()
+    val ticket = queryVersion
     if (text.isEmpty()) {
         mutable.update { it.copy(error = "Dicta o escribe tu reto primero.") }
         return
@@ -373,8 +376,13 @@ fun ConnectedViewModel.parsePhrase() {
     perform {
         try {
             val draft = play.parsePhrase(group.id, text)
-            updatePlay { it.copy(voiceDraft = draft, voiceUnavailable = false) }
+            if (ticket == queryVersion && state.value.play.phrase.trim() == text) {
+                updatePlay { it.copy(voiceDraft = draft, voiceUnavailable = false) }
+            }
         } catch (error: ApiFailure) {
+            if (ticket != queryVersion) return@perform
+            error.retryAtMillis?.let { until -> updatePlay { it.copy(voiceRetryAt = until) } }
+            if (state.value.play.phrase.trim() != text) return@perform
             if (error.status == 503) updatePlay { it.copy(voiceUnavailable = true) }
             throw error
         }

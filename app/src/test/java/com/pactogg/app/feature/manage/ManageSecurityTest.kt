@@ -1,5 +1,7 @@
 package com.pactogg.app.feature.manage
 
+import com.pactogg.app.core.session.changePassword
+
 import com.pactogg.app.core.network.ApiFailure
 import com.pactogg.app.feature.manage.data.ApiManageRepository
 import com.pactogg.app.feature.manage.domain.ContractEdit
@@ -23,6 +25,19 @@ import org.junit.experimental.categories.Category
  */
 @Category(SecurityChecks::class)
 class ManageSecurityTest {
+    @Test fun PL_16_privateAccountActionsRequireSessionBeforeHttp() = runBlocking {
+        ApiTestFixture().use { f ->
+            f.prepare(signedIn = false)
+            val actions: List<suspend () -> Unit> = listOf({ f.manage.pushPreferences() },
+                { f.manage.acceptConsent("2026-10-01") },
+                { f.sessions.changePassword("actual larga de prueba", "nueva larga de prueba") })
+            for (action in actions) {
+                val error = runCatching { action() }.exceptionOrNull() as ApiFailure
+                assertEquals(401, error.status)
+                assertEquals(0, f.server.requestCount)
+            }
+        }
+    }
     private class Op(val name: String, val call: suspend ApiManageRepository.(String) -> Unit)
 
     private val edit = ContractEdit("Halo", "Ganar dos", "Tacos al pastor", 25)

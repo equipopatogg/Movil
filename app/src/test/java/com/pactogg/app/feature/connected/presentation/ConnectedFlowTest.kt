@@ -1,5 +1,11 @@
 package com.pactogg.app.feature.connected.presentation
 
+import com.pactogg.app.feature.play.presentation.parsePhrase
+import com.pactogg.app.feature.play.presentation.phrase
+import com.pactogg.app.feature.play.presentation.manualFromPhrase
+import com.pactogg.app.feature.play.presentation.prepareReportPhoto
+import com.pactogg.app.feature.play.presentation.scores
+
 
 
 import androidx.lifecycle.ViewModelStore
@@ -44,6 +50,98 @@ class ConnectedFlowTest {
         }
     } as T
 
+    @Test fun groupChangeRejectsLateVoiceDraftAndClearsGroupState() = runTest(dispatcher) {
+        runCurrent()
+        val draft = com.pactogg.app.feature.play.domain.VoiceDraft(null, null, "Halo", "A", "B",
+            emptyList(), false, emptyList())
+        val other = group.copy(id = "555555555555555555555555")
+        model.mutable.value = model.state.value.copy(group = group,
+            play = model.state.value.play.copy(phrase = "Primera frase", voiceDraft = draft))
+        handlers["parsePhrase"] = { model.applyGroup(other); draft }
+        model.parsePhrase(); runCurrent()
+        assertEquals(other, model.state.value.group)
+        assertNull(model.state.value.play.voiceDraft)
+        assertEquals("", model.state.value.play.phrase)
+    }
+
+    @Test fun replacementPhotoKeepsManualButDropsAutomaticScore() = runTest(dispatcher) {
+        runCurrent()
+        model.mutable.value = model.state.value.copy(play = model.state.value.play.copy(
+            scoreFirst = "3", scoreSecond = "1", autoFirst = true, autoSecond = true))
+        model.scores("4", "1")
+        model.prepareReportPhoto { com.pactogg.app.feature.connected.data.PreparedPhoto(byteArrayOf(1), 1, 1) }
+        runCurrent()
+        assertEquals("4", model.state.value.play.scoreFirst)
+        assertEquals("", model.state.value.play.scoreSecond)
+    }
+
+    @Test fun pendingVoiceResponseCannotRestoreDraftAfterAccountChange() = runTest(dispatcher) {
+        lateinit var pending: kotlin.coroutines.Continuation<Any?>
+        handlers["parsePhrase"] = { args ->
+            @Suppress("UNCHECKED_CAST")
+            pending = args.last() as kotlin.coroutines.Continuation<Any?>
+            kotlin.coroutines.intrinsics.COROUTINE_SUSPENDED
+        }
+        model.phrase("Primera cuenta"); model.parsePhrase(); runCurrent()
+        switchAccount()
+        pending.resumeWith(Result.success(com.pactogg.app.feature.play.domain.VoiceDraft(null, null, "Halo", "A",
+            "B", emptyList(), false, emptyList())))
+        runCurrent()
+        assertNull(model.state.value.play.voiceDraft)
+        assertEquals("", model.state.value.play.phrase)
+    }
+
+    @Test fun editedPhraseCannotReceiveAnOlderResponse() = runTest(dispatcher) {
+        model.phrase("Primera frase")
+        handlers["parsePhrase"] = {
+            model.phrase("Segunda frase")
+            com.pactogg.app.feature.play.domain.VoiceDraft(null, null, "Halo", "antigua", "", emptyList(), false,
+                emptyList())
+        }
+        model.parsePhrase(); runCurrent()
+        assertEquals("Segunda frase", model.state.value.play.phrase)
+        assertNull(model.state.value.play.voiceDraft)
+    }
+
+    @Test fun oldPhraseLimitBlocksEditedPhraseUntilDeadlineAndKeepsManualAlternative() = runTest(dispatcher) {
+        val texts = mutableListOf<String>()
+        model.phrase("A")
+        handlers["parsePhrase"] = { args ->
+            texts += args[1] as String
+            model.phrase("B")
+            throw ApiFailure(429, "RATE_LIMITED", retryAtMillis = 2000L)
+        }
+        model.parsePhrase(1000L); runCurrent(); model.parsePhrase(1999L); runCurrent()
+        assertEquals(1, calls.count { it == "parsePhrase" })
+        model.manualFromPhrase()
+        assertEquals("B", model.state.value.draft.condition)
+        handlers["parsePhrase"] = { args ->
+            texts += args[1] as String
+            com.pactogg.app.feature.play.domain.VoiceDraft(null, null, "Halo", "nuevo", "", emptyList(), false,
+                emptyList())
+        }
+        model.parsePhrase(2000L); runCurrent()
+        assertEquals(listOf("A", "B"), texts)
+        assertEquals("nuevo", model.state.value.play.voiceDraft?.condition)
+    }
+
+    @Test fun previousAccount429CannotImposeWaitOnCurrentAccount() = runTest(dispatcher) {
+        lateinit var pending: kotlin.coroutines.Continuation<Any?>
+        handlers["parsePhrase"] = { args ->
+            @Suppress("UNCHECKED_CAST")
+            pending = args.last() as kotlin.coroutines.Continuation<Any?>
+            kotlin.coroutines.intrinsics.COROUTINE_SUSPENDED
+        }
+        model.phrase("A"); model.parsePhrase(); runCurrent()
+        switchAccount()
+        model.phrase("B")
+        pending.resumeWith(Result.failure(ApiFailure(429, "RATE_LIMITED", retryAtMillis = Long.MAX_VALUE)))
+        runCurrent()
+        assertEquals(0L, model.state.value.play.voiceRetryAt)
+        assertEquals("B", model.state.value.play.phrase)
+        assertNull(model.state.value.error)
+    }
+
     @Before fun setup() = runTest(dispatcher) {
         Dispatchers.setMain(dispatcher)
         val session = Session(account, "synthetic-access", "synthetic-refresh", Long.MAX_VALUE)
@@ -56,7 +154,7 @@ class ConnectedFlowTest {
         sessions = SessionManager(api, store)
         sessions.restore()
         model = ConnectedViewModel(sessions, repository<ProductRepository>(), repository<SocialRepository>(),
-            com.pactogg.app.feature.play.UnusedPlayRepository)
+            repository<com.pactogg.app.feature.play.domain.PlayRepository>())
         lifecycle.put("test", model)
         model.state.first { !it.restoring && it.account != null }
         model.mutable.value = ConnectedState(restoring = false, account = account, group = group, contract = contract)

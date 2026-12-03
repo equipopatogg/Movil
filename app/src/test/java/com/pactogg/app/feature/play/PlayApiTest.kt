@@ -167,6 +167,17 @@ class PlayApiTest {
         }
     }
 
+    @Test fun PL_05_retryAfterIsPreserved() = runBlocking {
+        ApiTestFixture().use { f ->
+            f.prepare()
+            f.server.enqueue(ApiTestFixture.json("{}", 429).addHeader("Retry-After", "60"))
+            val before = System.currentTimeMillis()
+            val error = runCatching { f.play.parsePhrase(GroupId, "Reto") }.exceptionOrNull() as ApiFailure
+            assertTrue(requireNotNull(error.retryAtMillis) >= before + 60000)
+            assertEquals(1, f.server.requestCount)
+        }
+    }
+
     @Test fun PL_05_unavailableAiIsReportedAs503WithoutRetry() = runBlocking {
         ApiTestFixture().use { f ->
             f.prepare()

@@ -23,7 +23,7 @@ private val ErrorJson = Json { ignoreUnknownKeys = true }
 
 /** No raw body, URL, token or cause. Only bounded evidence conflicts may carry public display text. */
 class ApiFailure(val status: Int, val code: String, val requestId: String? = null,
-    val displayMessage: String? = null) : Exception(code)
+    val displayMessage: String? = null, val retryAtMillis: Long? = null) : Exception(code)
 
 fun <T> Response<T>.checked(expected: Int): T {
     if (code() != expected) throw failure()
@@ -46,5 +46,10 @@ fun Response<*>.failure(): ApiFailure {
             it.length in 1..240 && it.none(Char::isISOControl) &&
             !Regex("(?i)(bearer|token|password|secret|https?://|[A-Za-z0-9_-]{40,})").containsMatchIn(it)
     }
-    return ApiFailure(code(), safe, requestId, display)
+    val retryAt = if (code() == 429) {
+        headers()["Retry-After"]?.toLongOrNull()?.takeIf { it in 0..Int.MAX_VALUE }?.let {
+            System.currentTimeMillis() + it * 1000L
+        } ?: headers().getDate("Retry-After")?.time
+    } else null
+    return ApiFailure(code(), safe, requestId, display, retryAt)
 }

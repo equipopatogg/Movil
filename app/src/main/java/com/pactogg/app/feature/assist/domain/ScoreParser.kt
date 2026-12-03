@@ -24,7 +24,8 @@ object ScoreParser {
     /** "18:30" o "09:05" son horas, no marcadores. */
     private fun looksLikeTime(value: String): Boolean {
         val parts = value.split(':').map(String::trim)
-        return parts.size == 2 && parts[1].length == 2 && parts[0].length == 2
+        return parts.size == 2 && parts[1].length == 2 &&
+            parts[0].toInt() in 0..23 && parts[1].toInt() in 0..59
     }
 
     private const val MaxText = 4000

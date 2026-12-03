@@ -110,11 +110,16 @@ private fun ReportForm(state: ConnectedState, model: ConnectedViewModel, tournam
     LaunchedEffect(play.reportPhoto) {
         val photo = play.reportPhoto ?: return@LaunchedEffect
         detected = null
-        val score = runCatching { reader.read(photo.bytes) }.getOrNull() ?: return@LaunchedEffect
-        detected = "${score.first} – ${score.second}"
-        val current = model.state.value.play
-        if (current.scoreFirst.isBlank() && current.scoreSecond.isBlank()) {
-            model.scores(score.first.toString(), score.second.toString())
+        val score = try { reader.read(photo.bytes) } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) { null }
+        if (model.state.value.play.reportPhoto !== photo) return@LaunchedEffect
+        detected = if (score == null) "No se pudo leer el marcador. Escríbelo a mano." else {
+            model.updatePlay { it.copy(scoreFirst = it.scoreFirst.ifBlank { score.first.toString() },
+                scoreSecond = it.scoreSecond.ifBlank { score.second.toString() },
+                autoFirst = it.scoreFirst.isBlank() || it.autoFirst,
+                autoSecond = it.scoreSecond.isBlank() || it.autoSecond) }
+            "Marcador leído: ${score.first} – ${score.second}. Revísalo antes de enviar."
         }
     }
     MakeCard {
@@ -133,7 +138,7 @@ private fun ReportForm(state: ConnectedState, model: ConnectedViewModel, tournam
             picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
         detected?.let {
-            Text("Marcador leído de la foto con ML Kit: $it. Revísalo antes de enviar.",
+            Text(it,
                 style = MaterialTheme.typography.bodySmall, color = PactoCyan)
         }
         MakeButton("Enviar reporte", enabled = !state.busy && photo != null) { model.reportMatch() }

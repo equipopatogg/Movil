@@ -32,6 +32,7 @@ import kotlinx.coroutines.launch
 enum class ManageSection { ACCOUNT, GROUP, CONTRACT, TOURNAMENT }
 
 data class ManageState(
+    val loadedGroupId: String? = null,
     val busy: Boolean = false,
     val error: String? = null,
     val notice: String? = null,
@@ -125,7 +126,8 @@ class ManageViewModel @Inject constructor(
         val admin = membership.role == "admin"
         val audit = if (admin) repo.audit(groupId) else emptyList()
         val reports = if (admin) repo.reports(groupId) else emptyList()
-        mutable.update { it.copy(membership = membership, points = points, pointsRanking = ranking,
+        mutable.update { it.copy(loadedGroupId = groupId, membership = membership, points = points,
+            pointsRanking = ranking,
             tournaments = tournaments, audit = audit, reports = reports) }
     }
 

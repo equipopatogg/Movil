@@ -1,106 +1,103 @@
-# Matriz de pruebas por endpoint (app)
+# Operaciones HTTP del cliente Android
 
-Generada con `python3 scripts/matriz-endpoints.py` a partir de las anotaciones de Retrofit y de `app/src/test`.
-La categoría sale de `@Category` (UnitChecks, IntegrationChecks, SecurityChecks).
+97 declaraciones Retrofit; 94 operaciones únicas.
 
-Endpoints consumidos: **97** · sin prueba de integración: **12**
+Vínculos explícitos de operaciones.json y vinculos-auditoria.tsv. — significa pendiente de evidencia,
+no ausencia de prueba. Esta tabla no acredita ejecución ni accesibilidad desde UI.
 
-| Método | Ruta | Unitarias | Integración | Seguridad |
+| Método | Ruta normalizada | Unitaria | Integración | Seguridad |
 |---|---|---|---|---|
-| POST | `/api/v1/auth/forgot-password` | AccountRulesTest | PasswordRecoveryApiTest | AccountSecurityTest |
-| POST | `/api/v1/auth/google` | AccountRulesTest | GoogleAccessApiTest | AccountSecurityTest |
-| POST | `/api/v1/auth/login` | ConnectedFlowTest, LoginValidationTest | ApiIntegrationTest, LoginApiTest, SocialApiIntegrationTest | LoginSecurityTest |
-| POST | `/api/v1/auth/logout` | LogoutValidationTest | ApiIntegrationTest, DeviceApiTest, LogoutApiTest, RefreshSessionApiTest | LogoutSecurityTest |
-| POST | `/api/v1/auth/refresh` | RefreshSessionValidationTest | ApiIntegrationTest, RefreshSessionApiTest | PlaySecurityTest, RefreshSessionSecurityTest |
-| POST | `/api/v1/auth/register` | RegisterValidationTest | ApiIntegrationTest, RegisterApiTest | RegisterSecurityTest |
-| POST | `/api/v1/auth/reset-password` | AccountRulesTest | PasswordRecoveryApiTest | AccountSecurityTest |
-| POST | `/api/v1/auth/verify-email` | AccountRulesTest | PlayRoutesApiTest | AccountSecurityTest |
-| POST | `/api/v1/auth/verify-email/resend` | AccountRulesTest | PlayRoutesApiTest | AccountSecurityTest |
-| GET | `/api/v1/commitments/{id}` | — | ManageApiTest | ManageSecurityTest |
-| POST | `/api/v1/commitments/{id}/complete` | PlayRulesTest | PlayRoutesApiTest | PlaySecurityTest |
-| POST | `/api/v1/commitments/{id}/request-complete` | PlayRulesTest | PlayRoutesApiTest | PlaySecurityTest |
-| POST | `/api/v1/contracts` | CreateChallengeValidationTest, ManageRulesTest | ApiIntegrationTest, CreateChallengeApiTest, OfflineCacheTest | CreateChallengeSecurityTest |
-| DELETE | `/api/v1/contracts/{id}` | ChallengeDetailsValidationTest | ApiIntegrationTest, ChallengeDetailsApiTest, ManageApiTest, RejectChallengeApiTest, SocialApiIntegrationTest | ChallengeDetailsSecurityTest, ManageSecurityTest |
-| GET | `/api/v1/contracts/{id}` | ChallengeDetailsValidationTest, CreateChallengeValidationTest, EvidenceConfirmationTest, InputRulesTest | ApiIntegrationTest, ChallengeDetailsApiTest, ManageApiTest, RejectChallengeApiTest, SocialApiIntegrationTest | ChallengeDetailsSecurityTest |
-| PATCH | `/api/v1/contracts/{id}` | ChallengeDetailsValidationTest | ApiIntegrationTest, ChallengeDetailsApiTest, ManageApiTest, RejectChallengeApiTest, SocialApiIntegrationTest | ChallengeDetailsSecurityTest, ManageSecurityTest |
-| POST | `/api/v1/contracts/{id}/accept` | AcceptChallengeValidationTest, NicknameQueriesTest | AcceptChallengeApiTest, RejectChallengeApiTest, SocialApiIntegrationTest | AcceptChallengeSecurityTest |
-| POST | `/api/v1/contracts/{id}/cancel` | — | — | ManageSecurityTest |
-| GET | `/api/v1/contracts/{id}/evidence` | EvidenceConfirmationTest, SendEvidenceValidationTest | ApiIntegrationTest, SendEvidenceApiTest | SendEvidenceSecurityTest |
-| POST | `/api/v1/contracts/{id}/evidence` | SendEvidenceValidationTest | ApiIntegrationTest, SendEvidenceApiTest | SendEvidenceSecurityTest |
-| POST | `/api/v1/contracts/{id}/evidence` | SendEvidenceValidationTest | ApiIntegrationTest, SendEvidenceApiTest | SendEvidenceSecurityTest |
-| PUT | `/api/v1/contracts/{id}/evidence/{eid}` | — | — | ManageSecurityTest |
-| PUT | `/api/v1/contracts/{id}/evidence/{eid}` | — | — | ManageSecurityTest |
-| POST | `/api/v1/contracts/{id}/reject` | NicknameQueriesTest, RejectChallengeValidationTest | RejectChallengeApiTest, SocialApiIntegrationTest | RejectChallengeSecurityTest |
-| GET | `/api/v1/contracts/{id}/result` | PlayRulesTest | PlayRoutesApiTest | PlaySecurityTest |
-| PUT | `/api/v1/contracts/{id}/votes` | PlayRulesTest, PlayValidationTest | PlayApiTest | PlaySecurityTest |
-| POST | `/api/v1/contracts/{id}/votes/resolve` | PlayRulesTest, PlayValidationTest | PlayRoutesApiTest | PlaySecurityTest |
-| GET | `/api/v1/contracts/{id}/votes/summary` | PlayRulesTest | PlayApiTest | PlaySecurityTest |
-| DELETE | `/api/v1/devices/me` | PushRegistrationTest | DeviceApiTest | AccountSecurityTest |
-| PUT | `/api/v1/devices/me` | PushRegistrationTest | DeviceApiTest | AccountSecurityTest |
-| GET | `/api/v1/devices/me/preferences` | — | ManageApiTest | — |
-| PATCH | `/api/v1/devices/me/preferences` | — | ManageApiTest | ManageSecurityTest |
-| DELETE | `/api/v1/evidence/{eid}` | — | — | ManageSecurityTest |
-| POST | `/api/v1/evidence/{eid}/save-fame` | — | — | ManageSecurityTest |
-| GET | `/api/v1/groups` | CreateGroupValidationTest, ListGroupsValidationTest, NicknameQueriesTest | CreateGroupApiTest, ListGroupsApiTest, OfflineCacheTest, SocialApiIntegrationTest | CreateGroupSecurityTest, ListGroupsSecurityTest |
-| POST | `/api/v1/groups` | CreateGroupValidationTest, GroupDetailsValidationTest, ListGroupsValidationTest, NicknameQueriesTest | CreateGroupApiTest, GroupDetailsApiTest, ListGroupsApiTest, OfflineCacheTest, SocialApiIntegrationTest | CreateGroupSecurityTest, GroupDetailsSecurityTest, ListGroupsSecurityTest |
-| POST | `/api/v1/groups/join` | JoinGroupValidationTest, NicknameQueriesTest | JoinGroupApiTest, SocialApiIntegrationTest | JoinGroupSecurityTest |
-| GET | `/api/v1/groups/{gid}/audit` | — | — | ManageSecurityTest |
-| GET | `/api/v1/groups/{gid}/commitments` | PlayRulesTest | PlayApiTest | PlaySecurityTest |
-| GET | `/api/v1/groups/{gid}/commitments/summary` | PlayRulesTest | PlayRoutesApiTest | PlaySecurityTest |
-| DELETE | `/api/v1/groups/{gid}/content/{type}/{id}` | — | ManageApiTest | ManageSecurityTest |
-| GET | `/api/v1/groups/{gid}/contracts` | ListChallengesValidationTest, NicknameQueriesTest | ListChallengesApiTest, ManageApiTest, SocialApiIntegrationTest | ListChallengesSecurityTest |
-| POST | `/api/v1/groups/{gid}/contracts` | ListChallengesValidationTest | ListChallengesApiTest, ManageApiTest, SocialApiIntegrationTest | ListChallengesSecurityTest, ManageSecurityTest |
-| POST | `/api/v1/groups/{gid}/contracts/parse` | PlayRulesTest, PlayValidationTest | PlayApiTest | PlaySecurityTest |
-| GET | `/api/v1/groups/{gid}/fame` | PlayRulesTest | PlayRoutesApiTest | PlaySecurityTest |
-| GET | `/api/v1/groups/{gid}/points/me` | — | ManageApiTest | ManageSecurityTest |
-| GET | `/api/v1/groups/{gid}/points/ranking` | — | — | ManageSecurityTest |
-| GET | `/api/v1/groups/{gid}/ranking` | PlayRulesTest | PlayRoutesApiTest | PlaySecurityTest |
-| GET | `/api/v1/groups/{gid}/reports` | — | ManageApiTest | ManageSecurityTest |
-| GET | `/api/v1/groups/{gid}/shame` | PlayRulesTest | PlayRoutesApiTest | PlaySecurityTest |
-| GET | `/api/v1/groups/{gid}/tournaments` | — | PlayApiTest | ManageSecurityTest |
-| POST | `/api/v1/groups/{gid}/tournaments` | PlayRulesTest, PlayValidationTest | PlayApiTest | PlaySecurityTest |
-| DELETE | `/api/v1/groups/{id}` | GroupDetailsValidationTest | GroupDetailsApiTest, JoinGroupApiTest, ManageApiTest, SocialApiIntegrationTest | GroupDetailsSecurityTest, JoinGroupSecurityTest, ManageSecurityTest |
-| GET | `/api/v1/groups/{id}` | GroupDetailsValidationTest | GroupDetailsApiTest, JoinGroupApiTest, ManageApiTest, SocialApiIntegrationTest | GroupDetailsSecurityTest, JoinGroupSecurityTest |
-| PATCH | `/api/v1/groups/{id}` | GroupDetailsValidationTest | GroupDetailsApiTest, JoinGroupApiTest, ManageApiTest, SocialApiIntegrationTest | GroupDetailsSecurityTest, JoinGroupSecurityTest, ManageSecurityTest |
-| PATCH | `/api/v1/groups/{id}/invite-code` | — | ManageApiTest | ManageSecurityTest |
-| POST | `/api/v1/groups/{id}/invite-code/regenerate` | — | ManageApiTest | ManageSecurityTest |
-| GET | `/api/v1/groups/{id}/members` | ListMembersValidationTest, NicknameQueriesTest | ListMembersApiTest, SocialApiIntegrationTest | ListMembersSecurityTest |
-| DELETE | `/api/v1/groups/{id}/members/me` | — | — | ManageSecurityTest |
-| GET | `/api/v1/groups/{id}/members/me` | — | — | ManageSecurityTest |
-| DELETE | `/api/v1/groups/{id}/members/{uid}` | — | ManageApiTest | ManageSecurityTest |
-| PATCH | `/api/v1/groups/{id}/members/{uid}` | — | ManageApiTest | ManageSecurityTest |
-| GET | `/api/v1/matches/{id}` | PlayRulesTest | PlayRoutesApiTest | PlaySecurityTest |
-| POST | `/api/v1/matches/{id}/confirm` | PlayRulesTest | PlayApiTest, PlayRoutesApiTest | PlaySecurityTest |
-| POST | `/api/v1/matches/{id}/dispute` | PlayRulesTest, PlayValidationTest | PlayRoutesApiTest | PlaySecurityTest |
-| POST | `/api/v1/matches/{id}/report` | PlayRulesTest, PlayValidationTest | PlayApiTest | PlaySecurityTest |
-| POST | `/api/v1/matches/{id}/resolve` | PlayRulesTest | PlayRoutesApiTest | PlaySecurityTest |
-| GET | `/api/v1/me/matches/next` | PlayRulesTest | PlayApiTest | PlaySecurityTest |
-| GET | `/api/v1/me/votes/pending` | PlayRulesTest | PlayApiTest | PlaySecurityTest |
-| GET | `/api/v1/notifications` | PlayRulesTest | PlayApiTest | PlaySecurityTest |
-| POST | `/api/v1/notifications/read-all` | PlayRulesTest | PlayRoutesApiTest | PlaySecurityTest |
-| DELETE | `/api/v1/notifications/{id}` | PlayRulesTest | PlayRoutesApiTest | PlaySecurityTest |
-| PATCH | `/api/v1/notifications/{id}/read` | PlayRulesTest | PlayRoutesApiTest | PlaySecurityTest |
-| GET | `/api/v1/points/movements/{id}` | — | ManageApiTest | ManageSecurityTest |
-| POST | `/api/v1/reports` | PlayRulesTest, PlayValidationTest | PlayApiTest | PlaySecurityTest |
-| POST | `/api/v1/reports/{id}/resolve` | — | ManageApiTest | ManageSecurityTest |
-| GET | `/api/v1/tournaments` | EvidenceConfirmationTest, ListTournamentsValidationTest | ApiIntegrationTest, ListTournamentsApiTest | ListTournamentsSecurityTest |
-| GET | `/api/v1/tournaments/{id}` | ConnectedFlowTest, PlayRulesTest | PlayRoutesApiTest | PlaySecurityTest |
-| PATCH | `/api/v1/tournaments/{id}` | — | PlayRoutesApiTest | ManageSecurityTest |
-| GET | `/api/v1/tournaments/{id}/bracket` | — | ManageApiTest | ManageSecurityTest |
-| POST | `/api/v1/tournaments/{id}/cancel` | — | — | ManageSecurityTest |
-| POST | `/api/v1/tournaments/{id}/invite` | — | ManageApiTest | ManageSecurityTest |
-| DELETE | `/api/v1/tournaments/{id}/join` | PlayRulesTest | PlayApiTest | PlaySecurityTest |
-| POST | `/api/v1/tournaments/{id}/join` | PlayRulesTest, PlayValidationTest | PlayApiTest | PlaySecurityTest |
-| POST | `/api/v1/tournaments/{id}/start` | PlayRulesTest | PlayRoutesApiTest | PlaySecurityTest |
-| GET | `/api/v1/users/check-nickname` | CheckNicknameValidationTest, NicknameQueriesTest | CheckNicknameApiTest, SocialApiIntegrationTest | CheckNicknameSecurityTest |
-| DELETE | `/api/v1/users/me` | EditProfileValidationTest, PlayValidationTest, ProfileDetailsValidationTest | EditProfileApiTest, PlayApiTest, ProfileDetailsApiTest, SocialApiIntegrationTest | EditProfileSecurityTest, PlaySecurityTest, ProfileDetailsSecurityTest |
-| GET | `/api/v1/users/me` | EditProfileValidationTest, NicknameQueriesTest, ProfileDetailsValidationTest | EditProfileApiTest, PlayApiTest, ProfileDetailsApiTest, SocialApiIntegrationTest | EditProfileSecurityTest, ProfileDetailsSecurityTest |
-| PATCH | `/api/v1/users/me` | EditProfileValidationTest, PlayValidationTest, ProfileDetailsValidationTest | EditProfileApiTest, PlayApiTest, ProfileDetailsApiTest, SocialApiIntegrationTest | EditProfileSecurityTest, PlaySecurityTest, ProfileDetailsSecurityTest |
-| PATCH | `/api/v1/users/me` | EditProfileValidationTest, NicknameQueriesTest, ProfileDetailsValidationTest | EditProfileApiTest, PlayApiTest, ProfileDetailsApiTest, SocialApiIntegrationTest | EditProfileSecurityTest, ProfileDetailsSecurityTest |
-| POST | `/api/v1/users/me/avatar` | PlayValidationTest | PlayApiTest | PlaySecurityTest |
-| POST | `/api/v1/users/me/consent` | — | — | — |
-| POST | `/api/v1/users/me/password` | — | ManageApiTest | — |
-| GET | `/api/v1/users/{id}` | — | CheckNicknameApiTest, EditProfileApiTest, PlayApiTest, ProfileDetailsApiTest, SocialApiIntegrationTest | CheckNicknameSecurityTest, EditProfileSecurityTest, ManageSecurityTest, ProfileDetailsSecurityTest |
-| GET | `/api/v1/users/{id}/achievements` | — | — | ManageSecurityTest |
-| DELETE | `/api/v1/users/{id}/block` | PlayRulesTest, PlayValidationTest | PlayApiTest | PlaySecurityTest |
-| POST | `/api/v1/users/{id}/block` | AccountRulesTest, PlayRulesTest, PlayValidationTest | OfflineCacheTest, PlayApiTest | ManageSecurityTest, PlaySecurityTest |
+| DELETE | `/api/v1/contracts/{}` | — | ManageApiTest.PL_16_contractEditSendsVersionAndCancelUsesQuery | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| DELETE | `/api/v1/devices/me` | AccountRulesTest.PL_10_pushTokenMustHaveSaneLengthAndNoSpaces | DeviceApiTest.PL_10_removesTokenWithDelete | AccountSecurityTest.PL_10_deviceRoutesWithoutSessionNeverReachTheServer |
+| DELETE | `/api/v1/evidence/{}` | — | ManageApiTest.PL_16_destructiveConfirmationsWriteOnceToShownResource | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| DELETE | `/api/v1/groups/{}` | — | ManageApiTest.PL_16_leaveDeleteAndTournamentWritesUseDistinctResources | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| DELETE | `/api/v1/groups/{}/content/{}/{}` | — | ManageApiTest.PL_16_destructiveConfirmationsWriteOnceToShownResource, ManageApiTest.PL_16_moderationRoutes | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| DELETE | `/api/v1/groups/{}/members/me` | — | ManageApiTest.PL_16_leaveDeleteAndTournamentWritesUseDistinctResources | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| DELETE | `/api/v1/groups/{}/members/{}` | — | ManageApiTest.PL_16_groupAdminRoutesUseTheGroupAndMember | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| DELETE | `/api/v1/notifications/{}` | PlayRulesTest.PL_RULES_everyIdentifierMustBeA24CharLowercaseObjectId | PlayRoutesApiTest.NOT_05_deleteNoticeUsesDelete | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| DELETE | `/api/v1/tournaments/{}/join` | PlayRulesTest.PL_RULES_everyIdentifierMustBeA24CharLowercaseObjectId | ManageApiTest.PL_16_leaveDeleteAndTournamentWritesUseDistinctResources | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| DELETE | `/api/v1/users/me` | PlayValidationTest.PL_09_unknownAvatarReasonOrOversizedPasswordAreRejected | PlayApiTest.PL_09_deleteAccountSendsConfirmationInDeleteBody | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| DELETE | `/api/v1/users/{}/block` | PlayRulesTest.PL_RULES_everyIdentifierMustBeA24CharLowercaseObjectId | PlayApiTest.PL_09_unblockAndReportEvidenceUseServerRoutes | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| GET | `/api/v1/commitments/{}` | — | ManageApiTest.PL_16_pointsAndCommitmentDetailsMapServerFields | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| GET | `/api/v1/contracts/{}` | ChallengeDetailsValidationTest.CON_03_rejectsMalformedChallengeIdentity | ChallengeDetailsApiTest.CON_03_mapsChallengeVersion | ChallengeDetailsSecurityTest.CON_03_forbiddenDetailReadPreservesExistingSession |
+| GET | `/api/v1/contracts/{}/evidence` | ConnectedFlowTest.unavailableEvidenceListDoesNotInventAnEmptyHistoryOrResend | SendEvidenceApiTest.EVI_02_listsSavedEvidenceWithSessionAndRejectsOtherContract | SendEvidenceSecurityTest.EVI_02_evidenceListWithoutSessionMakesNoRequest |
+| GET | `/api/v1/contracts/{}/result` | PlayRulesTest.PL_01_summaryAndResultKeepCountersAndRevealedVotes | PlayRoutesApiTest.VOT_05_resultRevealsVotesAfterClosing | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| GET | `/api/v1/contracts/{}/votes/summary` | PlayRulesTest.PL_01_summaryAndResultKeepCountersAndRevealedVotes | PlayApiTest.PL_01_voteSendsIdempotencyKeyThenReadsSummary | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| GET | `/api/v1/devices/me/preferences` | — | ManageApiTest.PL_16_pushPreferencesReadAndPatchEveryType | ManageSecurityTest.PL_16_privateAccountActionsRequireSessionBeforeHttp |
+| GET | `/api/v1/groups` | ListGroupsValidationTest.GRP_02_rejectsOversizedGroupSearch | ListGroupsApiTest.GRP_02_sendsGroupSearchQuery | ListGroupsSecurityTest.GRP_02_forbiddenListingPreservesExistingSession |
+| GET | `/api/v1/groups/{}` | GroupDetailsValidationTest.GRP_03_rejectsMalformedGroupIdentity | GroupDetailsApiTest.GRP_03_mapsRequestedGroupIdentity | GroupDetailsSecurityTest.GRP_03_forbiddenGroupReadPreservesExistingSession |
+| GET | `/api/v1/groups/{}/audit` | — | ManageApiTest.PL_16_readsMembershipAndPrivateGroupLists | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| GET | `/api/v1/groups/{}/commitments` | PlayRulesTest.PL_03_rankingCommitmentsFameAndCheatersMapNames | PlayApiTest.PL_03_commitmentsSendServerRoleAndMapBothParties | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| GET | `/api/v1/groups/{}/commitments/summary` | PlayRulesTest.PL_RULES_everyIdentifierMustBeA24CharLowercaseObjectId | PlayRoutesApiTest.COM_02_summaryReturnsBothCounters | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| GET | `/api/v1/groups/{}/contracts` | ListChallengesValidationTest.CON_02_rejectsUnknownBoardStatus | ListChallengesApiTest.CON_02_sendsOwnChallengesAndStatusFilters | ListChallengesSecurityTest.CON_02_forbiddenBoardReadPreservesExistingSession |
+| GET | `/api/v1/groups/{}/fame` | PlayRulesTest.PL_03_rankingCommitmentsFameAndCheatersMapNames | PlayRoutesApiTest.REP_03_fameMapsExecutorAndPhotos | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| GET | `/api/v1/groups/{}/members` | ListMembersValidationTest.MEM_02_rejectsOversizedMemberSearch | ListMembersApiTest.MEM_02_sendsMemberSearchWithinSelectedGroup | ListMembersSecurityTest.MEM_02_forbiddenMemberReadPreservesExistingSession |
+| GET | `/api/v1/groups/{}/members/me` | — | ManageApiTest.PL_16_readsMembershipAndPrivateGroupLists | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| GET | `/api/v1/groups/{}/points/me` | — | ManageApiTest.PL_16_pointsAndCommitmentDetailsMapServerFields | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| GET | `/api/v1/groups/{}/points/ranking` | — | ManageApiTest.PL_16_readsMembershipAndPrivateGroupLists | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| GET | `/api/v1/groups/{}/ranking` | PlayRulesTest.PL_03_rankingCommitmentsFameAndCheatersMapNames | PlayRoutesApiTest.PTS_03_rankingMapsKingAndPositions | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| GET | `/api/v1/groups/{}/reports` | — | ManageApiTest.PL_16_moderationRoutes | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| GET | `/api/v1/groups/{}/shame` | PlayRulesTest.PL_03_rankingCommitmentsFameAndCheatersMapNames | PlayRoutesApiTest.REP_04_cheatersListUsesShameRoute | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| GET | `/api/v1/groups/{}/tournaments` | — | ManageApiTest.PL_16_readsMembershipAndPrivateGroupLists | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| GET | `/api/v1/matches/{}` | PlayRulesTest.PL_RULES_everyIdentifierMustBeA24CharLowercaseObjectId | PlayRoutesApiTest.MAT_02_matchDetailMapsScores | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| GET | `/api/v1/me/matches/next` | PlayRulesTest.PL_04_tournamentWithoutGroupsAndNextMatchMapSafely | PlayApiTest.PL_04_nullNextMatchMeansNoMatch | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| GET | `/api/v1/me/votes/pending` | PlayRulesTest.PL_02_listsAndBulkActionsNeedSessionBeforeAnyRequest | PlayApiTest.PL_01_pendingVotesMapContractAndDeadline | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| GET | `/api/v1/notifications` | PlayRulesTest.PL_02_noticeWithoutReadFlagCountsAsUnread | PlayApiTest.PL_02_unreadNoticesUseFilterAndServerCounter | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| GET | `/api/v1/points/movements/{}` | — | ManageApiTest.PL_16_pointsAndCommitmentDetailsMapServerFields | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| GET | `/api/v1/tournaments` | ListTournamentsValidationTest.TOR_02_rejectsUnknownTournamentStatus | ListTournamentsApiTest.TOR_02_sendsGameFilterForTournamentListing | ListTournamentsSecurityTest.TOR_02_forbiddenListingPreservesExistingSession |
+| GET | `/api/v1/tournaments/{}` | PlayRulesTest.PL_04_tournamentWithoutGroupsAndNextMatchMapSafely | PlayRoutesApiTest.TOR_03_detailMapsBracket | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| GET | `/api/v1/tournaments/{}/bracket` | — | ManageApiTest.PL_16_tournamentInviteAndBracket | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| GET | `/api/v1/users/check-nickname` | CheckNicknameValidationTest.USR_06_rejectsNicknameWithSpacesBeforeRequest | CheckNicknameApiTest.USR_06_sendsNicknameAvailabilityQuery | CheckNicknameSecurityTest.USR_06_publicRateLimitDoesNotEraseExistingSession |
+| GET | `/api/v1/users/me` | ProfileDetailsValidationTest.USR_02_rejectsOutOfRangeProfileStatistics | ProfileDetailsApiTest.USR_02_mapsOwnProfileIdentity | ProfileDetailsSecurityTest.USR_02_forbiddenProfileReadPreservesExistingSession |
+| GET | `/api/v1/users/{}` | — | ManageApiTest.PL_16_publicProfileAndAchievementsMapTheSelectedMember | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| GET | `/api/v1/users/{}/achievements` | — | ManageApiTest.PL_16_publicProfileAndAchievementsMapTheSelectedMember | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| PATCH | `/api/v1/contracts/{}` | ManageRulesTest.PL_16_contractEditFollowsTheApiLimits | ManageApiTest.PL_16_contractEditSendsVersionAndCancelUsesQuery | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| PATCH | `/api/v1/devices/me/preferences` | — | ManageApiTest.PL_16_pushPreferencesReadAndPatchEveryType | ManageSecurityTest.PL_16_SEC_tokenTravelsOnlyInTheHeader |
+| PATCH | `/api/v1/groups/{}` | ManageRulesTest.PL_16_groupNameReasonAndPasswordLengths | ManageApiTest.PL_16_groupAdminRoutesUseTheGroupAndMember | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| PATCH | `/api/v1/groups/{}/invite-code` | — | ManageApiTest.PL_16_groupAdminRoutesUseTheGroupAndMember | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| PATCH | `/api/v1/groups/{}/members/{}` | ManageRulesTest.PL_16_onlyKnownValuesAreAccepted | ManageApiTest.PL_16_groupAdminRoutesUseTheGroupAndMember | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| PATCH | `/api/v1/notifications/{}/read` | PlayRulesTest.PL_RULES_everyIdentifierMustBeA24CharLowercaseObjectId | PlayRoutesApiTest.NOT_03_markReadPatchesOneNotice | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| PATCH | `/api/v1/tournaments/{}` | ManageRulesTest.PL_16_onlyKnownValuesAreAccepted | ManageApiTest.PL_16_leaveDeleteAndTournamentWritesUseDistinctResources | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| PATCH | `/api/v1/users/me` | EditProfileValidationTest.USR_03_rejectsOversizedNicknameBeforeUpdate | EditProfileApiTest.USR_03_sendsOnlyNicknameAndUpdatesVisibleIdentity, PlayApiTest.PL_09_avatarPatchSendsOnlyAvatarAndMapsProfile | EditProfileSecurityTest.USR_03_forbiddenUpdatePreservesExistingSession, PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| POST | `/api/v1/auth/forgot-password` | AccountRulesTest.PL_11_recoveryRejectsBadEmailTokenAndShortPassword | PasswordRecoveryApiTest.PL_11_forgotPasswordSendsOnlyTheEmailWithoutSession | AccountSecurityTest.PL_11_recoveryNeverSendsTheSessionTokenNorTouchesTheSession |
+| POST | `/api/v1/auth/google` | AccountRulesTest.PL_08_googleRejectsMalformedTokenAndNicknameWithoutConsent | GoogleAccessApiTest.PL_08_newAccountSendsNicknameAndConsentAndStoresSession | AccountSecurityTest.PL_08_rejectedGoogleTokenNeverCreatesSessionNorSendsBearer |
+| POST | `/api/v1/auth/login` | LoginValidationTest.AUTH_01_rejectsInvalidEmailAndOversizedPassword | LoginApiTest.AUTH_01_sendsCredentialsAndConsumesLoginResponse | LoginSecurityTest.AUTH_01_invalidCredentialsNeverCreateSession |
+| POST | `/api/v1/auth/logout` | LogoutValidationTest.AUTH_04_serializesRefreshTokenWithoutPassword | LogoutApiTest.AUTH_04_revokesSessionAndClearsLocalCustody | LogoutSecurityTest.AUTH_04_rejectedLogoutStillClearsLocalSession |
+| POST | `/api/v1/auth/refresh` | RefreshSessionValidationTest.AUTH_03_rejectsInvalidSessionLifetime | RefreshSessionApiTest.AUTH_03_sendsRefreshTokenAndPersistsRotatedToken | RefreshSessionSecurityTest.AUTH_03_rejectedRotationClearsPreviousSession |
+| POST | `/api/v1/auth/register` | RegisterValidationTest.USR_01_rejectsWeakPasswordMissingConsentAndOversizedNickname | RegisterApiTest.USR_01_sendsRegistrationAndAcceptsInitialSession | RegisterSecurityTest.USR_01_rejectedRegistrationNeverCreatesSession |
+| POST | `/api/v1/auth/reset-password` | AccountRulesTest.PL_11_recoveryRejectsBadEmailTokenAndShortPassword | PasswordRecoveryApiTest.PL_11_resetPasswordSendsTokenAndNewPassword | AccountSecurityTest.PL_11_recoveryNeverSendsTheSessionTokenNorTouchesTheSession |
+| POST | `/api/v1/auth/verify-email` | AccountRulesTest.PL_13_verifyEmailSendsOnlyTheTokenAndResendNeedsSession | PlayRoutesApiTest.AUTH_05_verifyEmailSendsOnlyTheTokenWithoutSession | AccountSecurityTest.PL_13_verifyEmailLinkNeverCarriesTheSessionToken |
+| POST | `/api/v1/auth/verify-email/resend` | AccountRulesTest.PL_13_verifyEmailSendsOnlyTheTokenAndResendNeedsSession | PlayRoutesApiTest.USR_08_resendVerificationUsesSessionToken | AccountSecurityTest.PL_13_resendVerificationRequiresSession |
+| POST | `/api/v1/commitments/{}/complete` | PlayRulesTest.PL_RULES_everyIdentifierMustBeA24CharLowercaseObjectId | PlayRoutesApiTest.COM_03_creditorMarksCommitmentAsCompleted | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| POST | `/api/v1/commitments/{}/request-complete` | PlayRulesTest.PL_RULES_everyIdentifierMustBeA24CharLowercaseObjectId | PlayRoutesApiTest.COM_04_debtorRequestsCompletion | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| POST | `/api/v1/contracts` | CreateChallengeValidationTest.CON_01_rejectsPastDeadlineAndMonetaryReward | CreateChallengeApiTest.CON_01_sendsGroupAndTargetForChallengeCreation | CreateChallengeSecurityTest.CON_01_forbiddenCreationPreservesExistingSession |
+| POST | `/api/v1/contracts/{}/accept` | AcceptChallengeValidationTest.CON_06_rejectsOwnChallengeAndInsufficientBalance | AcceptChallengeApiTest.CON_06_sendsVersionWhenAcceptingChallenge | AcceptChallengeSecurityTest.CON_06_forbiddenAcceptPreservesExistingSession |
+| POST | `/api/v1/contracts/{}/cancel` | ManageRulesTest.PL_16_groupNameReasonAndPasswordLengths | ManageApiTest.PL_16_destructiveConfirmationsWriteOnceToShownResource | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| POST | `/api/v1/contracts/{}/evidence` | SendEvidenceValidationTest.EVI_02_rejectsLookalikeDomainAndEmptyPhoto | SendEvidenceApiTest.EVI_02_sendsAllowedEvidenceLink | SendEvidenceSecurityTest.EVI_02_forbiddenEvidencePreservesExistingSession |
+| POST | `/api/v1/contracts/{}/reject` | RejectChallengeValidationTest.CON_07_rejectsGroupTargetAndAnotherTargetUser | RejectChallengeApiTest.CON_07_sendsVersionWhenRejectingChallenge | RejectChallengeSecurityTest.CON_07_forbiddenRejectPreservesExistingSession |
+| POST | `/api/v1/contracts/{}/votes/resolve` | PlayValidationTest.PL_01_unknownVoteOrOutcomeAndLongCommentAreRejected | PlayRoutesApiTest.VOT_06_adminResolutionSendsOutcomeAndIdempotencyKey | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| POST | `/api/v1/evidence/{}/save-fame` | — | ManageApiTest.PL_16_replacementBodiesAndSaveFameAreDistinct | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| POST | `/api/v1/groups` | CreateGroupValidationTest.GRP_01_rejectsOversizedGroupNameBeforeRequest | CreateGroupApiTest.GRP_01_sendsGroupNameAndConsumesCreatedGroup | CreateGroupSecurityTest.GRP_01_forbiddenCreationPreservesExistingSession |
+| POST | `/api/v1/groups/join` | JoinGroupValidationTest.MEM_01_rejectsIncompleteInviteCode | JoinGroupApiTest.MEM_01_normalizesInviteCodeBeforeJoining | JoinGroupSecurityTest.MEM_01_forbiddenJoinPreservesExistingSession |
+| POST | `/api/v1/groups/{}/contracts` | ManageRulesTest.PL_16_contractEditFollowsTheApiLimits | ManageApiTest.PL_16_repeatContractUsesTheNestedGroupRoute | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| POST | `/api/v1/groups/{}/contracts/parse` | ConnectedFlowTest.editedPhraseCannotReceiveAnOlderResponse | PlayApiTest.PL_05_parseMapsDraftMissingFieldsAndMembers | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| POST | `/api/v1/groups/{}/invite-code/regenerate` | — | ManageApiTest.PL_16_groupAdminRoutesUseTheGroupAndMember | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| POST | `/api/v1/groups/{}/tournaments` | PlayValidationTest.PL_04_tiesOversizedPhotosAndBadTournamentDataAreRejected | PlayApiTest.PL_04_createTournamentSendsSingleEliminationAndReturnsCode | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| POST | `/api/v1/matches/{}/confirm` | PlayRulesTest.PL_RULES_everyIdentifierMustBeA24CharLowercaseObjectId | PlayRoutesApiTest.MAT_04_confirmMapsFinishedMatch | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| POST | `/api/v1/matches/{}/dispute` | PlayValidationTest.PL_04_tiesOversizedPhotosAndBadTournamentDataAreRejected | PlayRoutesApiTest.MAT_05_disputeSendsTrimmedReason | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| POST | `/api/v1/matches/{}/report` | PlayValidationTest.PL_04_tiesOversizedPhotosAndBadTournamentDataAreRejected | PlayApiTest.PL_04_reportIsMultipartWithScoresPhotoAndGroup | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| POST | `/api/v1/matches/{}/resolve` | PlayRulesTest.PL_RULES_everyIdentifierMustBeA24CharLowercaseObjectId | PlayRoutesApiTest.MAT_06_resolveSendsWinnerAndOmitsBlankReason | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| POST | `/api/v1/notifications/read-all` | PlayRulesTest.PL_02_listsAndBulkActionsNeedSessionBeforeAnyRequest | PlayRoutesApiTest.NOT_04_markAllReadAcceptsNoContent | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| POST | `/api/v1/reports` | PlayValidationTest.PL_09_unknownAvatarReasonOrOversizedPasswordAreRejected | PlayApiTest.PL_09_unblockAndReportEvidenceUseServerRoutes, PlayApiTest.PL_09_reportAndBlockUseServerRoutesAndReasons | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| POST | `/api/v1/reports/{}/resolve` | ManageRulesTest.PL_16_onlyKnownValuesAreAccepted | ManageApiTest.PL_16_moderationRoutes | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| POST | `/api/v1/tournaments/{}/cancel` | — | ManageApiTest.PL_16_leaveDeleteAndTournamentWritesUseDistinctResources | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| POST | `/api/v1/tournaments/{}/invite` | — | ManageApiTest.PL_16_tournamentInviteAndBracket | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| POST | `/api/v1/tournaments/{}/join` | PlayValidationTest.PL_04_tiesOversizedPhotosAndBadTournamentDataAreRejected | PlayApiTest.PL_04_joinByCodeSendsKeyGroupAndCode | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| POST | `/api/v1/tournaments/{}/start` | PlayRulesTest.PL_RULES_everyIdentifierMustBeA24CharLowercaseObjectId | PlayRoutesApiTest.TOR_06_startReturnsBracket | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| POST | `/api/v1/users/me/avatar` | PlayValidationTest.PL_09_unknownAvatarReasonOrOversizedPasswordAreRejected | PlayApiTest.PL_09_avatarPhotoUploadsMultipartAndMapsPhotoUrl | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| POST | `/api/v1/users/me/consent` | ManageRulesTest.consentVersionOutsideContractNeverReachesNetwork | ManageApiTest.PL_16_consentSendsOnlyTheDisplayedVersion | ManageSecurityTest.PL_16_privateAccountActionsRequireSessionBeforeHttp |
+| POST | `/api/v1/users/me/password` | ManageRulesTest.PL_16_groupNameReasonAndPasswordLengths | ManageApiTest.PL_16_changePasswordStoresTheNewSession | ManageSecurityTest.PL_16_privateAccountActionsRequireSessionBeforeHttp |
+| POST | `/api/v1/users/{}/block` | PlayRulesTest.PL_RULES_everyIdentifierMustBeA24CharLowercaseObjectId | PlayApiTest.PL_09_reportAndBlockUseServerRoutesAndReasons | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| PUT | `/api/v1/contracts/{}/evidence/{}` | — | ManageApiTest.PL_16_replacementBodiesAndSaveFameAreDistinct | ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork |
+| PUT | `/api/v1/contracts/{}/votes` | PlayValidationTest.PL_01_unknownVoteOrOutcomeAndLongCommentAreRejected | PlayApiTest.PL_01_voteSendsIdempotencyKeyThenReadsSummary | PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork |
+| PUT | `/api/v1/devices/me` | AccountRulesTest.PL_10_pushTokenMustHaveSaneLengthAndNoSpaces | DeviceApiTest.PL_10_registersTokenWithPutAndBearer | AccountSecurityTest.PL_10_deviceRoutesWithoutSessionNeverReachTheServer |

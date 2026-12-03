@@ -1,0 +1,84 @@
+# Categoría;clase.método;verbo ruta relativa (varias separadas con |). Selección revisada, no resultado de ejecución.
+unit;ManageRulesTest.consentVersionOutsideContractNeverReachesNetwork;POST users/me/consent
+unit;AccountRulesTest.PL_13_verifyEmailSendsOnlyTheTokenAndResendNeedsSession;POST auth/verify-email|POST auth/verify-email/resend
+unit;AccountRulesTest.PL_10_pushTokenMustHaveSaneLengthAndNoSpaces;DELETE devices/me
+unit;ManageRulesTest.PL_16_onlyKnownValuesAreAccepted;PATCH groups/{}/members/{}|POST reports/{}/resolve|PATCH tournaments/{}
+unit;PlayRulesTest.PL_RULES_everyIdentifierMustBeA24CharLowercaseObjectId;DELETE notifications/{}|DELETE tournaments/{}/join|DELETE users/{}/block|PATCH notifications/{}/read|GET groups/{}/commitments/summary|GET matches/{}|POST commitments/{}/complete|POST commitments/{}/request-complete|POST matches/{}/confirm|POST matches/{}/resolve|POST tournaments/{}/start|POST users/{}/block
+unit;PlayRulesTest.PL_03_rankingCommitmentsFameAndCheatersMapNames;GET groups/{}/ranking|GET groups/{}/commitments|GET groups/{}/fame|GET groups/{}/shame
+unit;PlayRulesTest.PL_04_tournamentWithoutGroupsAndNextMatchMapSafely;GET tournaments/{}|GET me/matches/next
+unit;PlayRulesTest.PL_02_listsAndBulkActionsNeedSessionBeforeAnyRequest;GET me/votes/pending|POST notifications/read-all
+unit;PlayValidationTest.PL_01_unknownVoteOrOutcomeAndLongCommentAreRejected;PUT contracts/{}/votes|POST contracts/{}/votes/resolve
+unit;PlayValidationTest.PL_04_tiesOversizedPhotosAndBadTournamentDataAreRejected;POST groups/{}/tournaments|POST matches/{}/dispute|POST matches/{}/report|POST tournaments/{}/join
+unit;PlayValidationTest.PL_09_unknownAvatarReasonOrOversizedPasswordAreRejected;POST users/me/avatar|DELETE users/me|POST reports
+integration;ManageApiTest.PL_16_readsMembershipAndPrivateGroupLists;GET groups/{}/members/me|GET groups/{}/audit|GET groups/{}/tournaments|GET groups/{}/points/ranking
+integration;ManageApiTest.PL_16_publicProfileAndAchievementsMapTheSelectedMember;GET users/{}|GET users/{}/achievements
+integration;ManageApiTest.PL_16_leaveDeleteAndTournamentWritesUseDistinctResources;DELETE groups/{}/members/me|DELETE groups/{}|DELETE tournaments/{}/join|PATCH tournaments/{}|POST tournaments/{}/cancel
+integration;ManageApiTest.PL_16_replacementBodiesAndSaveFameAreDistinct;PUT contracts/{}/evidence/{}|POST evidence/{}/save-fame
+security;ManageSecurityTest.PL_16_privateAccountActionsRequireSessionBeforeHttp;GET devices/me/preferences|POST users/me/consent|POST users/me/password
+integration;ManageApiTest.PL_16_consentSendsOnlyTheDisplayedVersion;POST users/me/consent
+integration;SendEvidenceApiTest.EVI_02_listsSavedEvidenceWithSessionAndRejectsOtherContract;GET contracts/{}/evidence
+security;SendEvidenceSecurityTest.EVI_02_evidenceListWithoutSessionMakesNoRequest;GET contracts/{}/evidence
+unit;ConnectedFlowTest.unavailableEvidenceListDoesNotInventAnEmptyHistoryOrResend;GET contracts/{}/evidence
+integration;DeviceApiTest.PL_10_registersTokenWithPutAndBearer;PUT devices/me
+integration;DeviceApiTest.PL_10_removesTokenWithDelete;DELETE devices/me
+integration;GoogleAccessApiTest.PL_08_newAccountSendsNicknameAndConsentAndStoresSession;POST auth/google
+integration;PasswordRecoveryApiTest.PL_11_forgotPasswordSendsOnlyTheEmailWithoutSession;POST auth/forgot-password
+integration;PasswordRecoveryApiTest.PL_11_resetPasswordSendsTokenAndNewPassword;POST auth/reset-password
+unit;ManageRulesTest.PL_16_groupNameReasonAndPasswordLengths;PATCH groups/{}|POST contracts/{}/cancel|POST users/me/password
+integration;ManageApiTest.PL_16_destructiveConfirmationsWriteOnceToShownResource;POST contracts/{}/cancel|DELETE evidence/{}|DELETE groups/{}/content/{}/{}
+integration;ManageApiTest.PL_16_changePasswordStoresTheNewSession;POST users/me/password
+integration;ManageApiTest.PL_16_pushPreferencesReadAndPatchEveryType;GET devices/me/preferences|PATCH devices/me/preferences
+integration;ManageApiTest.PL_16_groupAdminRoutesUseTheGroupAndMember;PATCH groups/{}|POST groups/{}/invite-code/regenerate|PATCH groups/{}/invite-code|PATCH groups/{}/members/{}|DELETE groups/{}/members/{}
+integration;ManageApiTest.PL_16_pointsAndCommitmentDetailsMapServerFields;GET groups/{}/points/me|GET points/movements/{}|GET commitments/{}
+integration;ManageApiTest.PL_16_contractEditSendsVersionAndCancelUsesQuery;PATCH contracts/{}|DELETE contracts/{}
+integration;ManageApiTest.PL_16_repeatContractUsesTheNestedGroupRoute;POST groups/{}/contracts
+integration;ManageApiTest.PL_16_tournamentInviteAndBracket;POST tournaments/{}/invite|GET tournaments/{}/bracket
+integration;ManageApiTest.PL_16_moderationRoutes;GET groups/{}/reports|POST reports/{}/resolve|DELETE groups/{}/content/{}/{}
+integration;PlayRoutesApiTest.NOT_03_markReadPatchesOneNotice;PATCH notifications/{}/read
+integration;PlayRoutesApiTest.NOT_04_markAllReadAcceptsNoContent;POST notifications/read-all
+integration;PlayRoutesApiTest.NOT_05_deleteNoticeUsesDelete;DELETE notifications/{}
+integration;PlayRoutesApiTest.COM_03_creditorMarksCommitmentAsCompleted;POST commitments/{}/complete
+integration;PlayRoutesApiTest.COM_04_debtorRequestsCompletion;POST commitments/{}/request-complete
+integration;PlayRoutesApiTest.MAT_04_confirmMapsFinishedMatch;POST matches/{}/confirm
+integration;PlayRoutesApiTest.MAT_05_disputeSendsTrimmedReason;POST matches/{}/dispute
+integration;PlayRoutesApiTest.MAT_06_resolveSendsWinnerAndOmitsBlankReason;POST matches/{}/resolve
+integration;PlayRoutesApiTest.TOR_06_startReturnsBracket;POST tournaments/{}/start
+integration;PlayRoutesApiTest.USR_08_resendVerificationUsesSessionToken;POST auth/verify-email/resend
+integration;PlayRoutesApiTest.VOT_05_resultRevealsVotesAfterClosing;GET contracts/{}/result
+integration;PlayRoutesApiTest.VOT_06_adminResolutionSendsOutcomeAndIdempotencyKey;POST contracts/{}/votes/resolve
+integration;PlayRoutesApiTest.PTS_03_rankingMapsKingAndPositions;GET groups/{}/ranking
+integration;PlayRoutesApiTest.COM_02_summaryReturnsBothCounters;GET groups/{}/commitments/summary
+integration;PlayRoutesApiTest.REP_03_fameMapsExecutorAndPhotos;GET groups/{}/fame
+integration;PlayRoutesApiTest.REP_04_cheatersListUsesShameRoute;GET groups/{}/shame
+integration;PlayRoutesApiTest.TOR_03_detailMapsBracket;GET tournaments/{}
+integration;PlayRoutesApiTest.MAT_02_matchDetailMapsScores;GET matches/{}
+integration;PlayRoutesApiTest.AUTH_05_verifyEmailSendsOnlyTheTokenWithoutSession;POST auth/verify-email
+integration;PlayApiTest.PL_01_voteSendsIdempotencyKeyThenReadsSummary;PUT contracts/{}/votes|GET contracts/{}/votes/summary
+integration;PlayApiTest.PL_01_pendingVotesMapContractAndDeadline;GET me/votes/pending
+integration;PlayApiTest.PL_02_unreadNoticesUseFilterAndServerCounter;GET notifications
+integration;PlayApiTest.PL_03_commitmentsSendServerRoleAndMapBothParties;GET groups/{}/commitments
+integration;PlayApiTest.PL_04_createTournamentSendsSingleEliminationAndReturnsCode;POST groups/{}/tournaments
+integration;PlayApiTest.PL_04_joinByCodeSendsKeyGroupAndCode;POST tournaments/{}/join
+integration;PlayApiTest.PL_04_nullNextMatchMeansNoMatch;GET me/matches/next
+integration;PlayApiTest.PL_04_reportIsMultipartWithScoresPhotoAndGroup;POST matches/{}/report
+integration;PlayApiTest.PL_05_parseMapsDraftMissingFieldsAndMembers;POST groups/{}/contracts/parse
+integration;PlayApiTest.PL_09_avatarPatchSendsOnlyAvatarAndMapsProfile;PATCH users/me
+integration;PlayApiTest.PL_09_avatarPhotoUploadsMultipartAndMapsPhotoUrl;POST users/me/avatar
+integration;PlayApiTest.PL_09_unblockAndReportEvidenceUseServerRoutes;DELETE users/{}/block|POST reports
+integration;PlayApiTest.PL_09_deleteAccountSendsConfirmationInDeleteBody;DELETE users/me
+integration;PlayApiTest.PL_09_reportAndBlockUseServerRoutesAndReasons;POST users/{}/block|POST reports
+security;ManageSecurityTest.PL_16_SEC_everyOperationWithoutSessionFailsBeforeTheNetwork;GET users/{}|GET users/{}/achievements|PATCH groups/{}|DELETE groups/{}|POST groups/{}/invite-code/regenerate|PATCH groups/{}/invite-code|GET groups/{}/members/me|DELETE groups/{}/members/me|PATCH groups/{}/members/{}|DELETE groups/{}/members/{}|GET groups/{}/audit|GET groups/{}/tournaments|GET groups/{}/reports|POST reports/{}/resolve|DELETE groups/{}/content/{}/{}|GET groups/{}/points/me|GET groups/{}/points/ranking|GET points/movements/{}|GET commitments/{}|POST groups/{}/contracts|PATCH contracts/{}|DELETE contracts/{}|POST contracts/{}/cancel|PUT contracts/{}/evidence/{}|DELETE evidence/{}|POST evidence/{}/save-fame|PATCH tournaments/{}|POST tournaments/{}/cancel|POST tournaments/{}/invite|GET tournaments/{}/bracket
+security;ManageSecurityTest.PL_16_SEC_tokenTravelsOnlyInTheHeader;PATCH devices/me/preferences
+security;PlaySecurityTest.PL_SEC_everyOperationWithoutSessionFailsBeforeTouchingTheNetwork;GET me/votes/pending|GET contracts/{}/votes/summary|PUT contracts/{}/votes|GET contracts/{}/result|POST contracts/{}/votes/resolve|GET notifications|PATCH notifications/{}/read|POST notifications/read-all|DELETE notifications/{}|GET groups/{}/ranking|GET groups/{}/commitments|GET groups/{}/commitments/summary|POST commitments/{}/complete|POST commitments/{}/request-complete|GET groups/{}/fame|GET groups/{}/shame|POST groups/{}/tournaments|GET tournaments/{}|POST tournaments/{}/join|DELETE tournaments/{}/join|POST tournaments/{}/start|GET matches/{}|GET me/matches/next|POST matches/{}/report|POST matches/{}/confirm|POST matches/{}/dispute|POST matches/{}/resolve|POST groups/{}/contracts/parse|POST users/me/avatar|PATCH users/me|DELETE users/me|POST reports|POST users/{}/block|DELETE users/{}/block
+security;AccountSecurityTest.PL_10_deviceRoutesWithoutSessionNeverReachTheServer;PUT devices/me|DELETE devices/me
+security;AccountSecurityTest.PL_11_recoveryNeverSendsTheSessionTokenNorTouchesTheSession;POST auth/forgot-password|POST auth/reset-password
+security;AccountSecurityTest.PL_13_resendVerificationRequiresSession;POST auth/verify-email/resend
+security;AccountSecurityTest.PL_08_rejectedGoogleTokenNeverCreatesSessionNorSendsBearer;POST auth/google
+security;AccountSecurityTest.PL_13_verifyEmailLinkNeverCarriesTheSessionToken;POST auth/verify-email
+unit;AccountRulesTest.PL_11_recoveryRejectsBadEmailTokenAndShortPassword;POST auth/forgot-password|POST auth/reset-password
+unit;AccountRulesTest.PL_08_googleRejectsMalformedTokenAndNicknameWithoutConsent;POST auth/google
+unit;AccountRulesTest.PL_10_pushTokenMustHaveSaneLengthAndNoSpaces;PUT devices/me
+unit;PlayRulesTest.PL_02_noticeWithoutReadFlagCountsAsUnread;GET notifications
+unit;PlayRulesTest.PL_01_summaryAndResultKeepCountersAndRevealedVotes;GET contracts/{}/votes/summary|GET contracts/{}/result
+unit;ManageRulesTest.PL_16_contractEditFollowsTheApiLimits;PATCH contracts/{}|POST groups/{}/contracts
+unit;ConnectedFlowTest.editedPhraseCannotReceiveAnOlderResponse;POST groups/{}/contracts/parse
