@@ -2,12 +2,9 @@ package com.pactogg.app.feature.play.presentation
 
 import com.pactogg.app.feature.manage.presentation.ManageSection
 import com.pactogg.app.feature.manage.presentation.openManage
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -79,7 +76,7 @@ internal fun TournamentNewScreen(state: ConnectedState, model: ConnectedViewMode
                 MakeButton("Crear torneo", enabled = !state.busy) { model.createTournament() }
             }
         }
-        SafetyNote("El organizador no juega: solo arbitra. Los puntos son virtuales y solo valen dentro de PactoGG.")
+        SafetyNote("El grupo que organiza también juega. Los puntos son virtuales y solo valen dentro de PactoGG.")
     }
 }
 
@@ -143,13 +140,14 @@ private fun TournamentGroups(tournament: TournamentDetail) {
 private fun TournamentActions(state: ConnectedState, model: ConnectedViewModel, tournament: TournamentDetail,
     organizer: Boolean, mine: Boolean, onLeave: () -> Unit) {
     if (organizer && tournament.status == "open") {
-        MakeButton("Iniciar torneo", enabled = !state.busy && tournament.groups.count { !it.isOrganizer } >= 2) {
+        MakeButton("Iniciar torneo", enabled = !state.busy && tournament.participants.size >= 2) {
             model.startTournament()
         }
-        Text("Se necesitan al menos 2 grupos además del tuyo.", style = MaterialTheme.typography.bodySmall,
+        Text("Se necesitan al menos 2 grupos inscritos, contando el tuyo.", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    if (!organizer && mine && tournament.status == "open") {
+    val leavable = mine && state.group?.id != tournament.groupId && state.group?.role == "admin"
+    if (!organizer && leavable && tournament.status == "open") {
         MakeButton("Salir del torneo", ButtonKind.Ghost, enabled = !state.busy, onClick = onLeave)
     }
 }
@@ -169,7 +167,7 @@ private fun TournamentHeader(tournament: TournamentDetail, organizer: Boolean) {
         InfoRow("Inscripción", "${tournament.entryPoints} pts por grupo")
         InfoRow("Bolsa", "${tournament.prizePool} pts")
         if (organizer && tournament.code != null) InfoRow("Código para invitar", tournament.code)
-        tournament.cancelReason?.let { InfoRow("Cancelado", it) }
+        tournament.cancelReason?.let { InfoRow("Cancelado", cancelReasonLabel(it)) }
     }
 }
 
@@ -180,27 +178,11 @@ private fun Bracket(tournament: TournamentDetail, onOpen: (PlayMatch) -> Unit) {
         return
     }
     Kicker("Cuadro del torneo · toca una partida", PactoCyan)
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        tournament.matches.groupBy { it.round }.toSortedMap().forEach { (round, matches) ->
-            Column(Modifier.width(210.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(roundName(round, tournament.rounds), color = PactoCyan,
-                    style = MaterialTheme.typography.labelLarge)
-                matches.sortedBy { it.position }.forEach { match ->
-                    MakeCard(onClick = { onOpen(match) }) {
-                        Text("Partida ${match.position}", style = MaterialTheme.typography.titleSmall)
-                        Pill(statusLabel(match.status), statusTone(match.status))
-                        Text("${tournament.groupName(match.p1)}: ${match.p1Score ?: "—"}")
-                        Text("${tournament.groupName(match.p2)}: ${match.p2Score ?: "—"}")
-                    }
-                }
-            }
-        }
-    }
+    TournamentBracket(tournament, onOpen)
 }
 
-private fun roundName(round: Int, rounds: Int): String = when (rounds - round) {
-    0 -> "Final"
-    1 -> "Semifinales"
-    2 -> "Cuartos de final"
-    else -> "Ronda $round"
+private fun cancelReasonLabel(reason: String): String = when (reason) {
+    "by_organizer" -> "Lo canceló el organizador. Se devolvieron las inscripciones."
+    "not_enough_groups" -> "Quedaron menos de 2 grupos. Se devolvieron las inscripciones."
+    else -> reason
 }

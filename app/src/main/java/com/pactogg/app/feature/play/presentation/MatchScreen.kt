@@ -63,8 +63,8 @@ internal fun MatchScreen(state: ConnectedState, model: ConnectedViewModel) {
 @Composable
 private fun MatchActions(state: ConnectedState, model: ConnectedViewModel, tournament: TournamentDetail,
     match: PlayMatch) {
-    val myGroup = state.group?.id
-    val playing = myGroup != null && (myGroup == match.p1 || myGroup == match.p2)
+    val myGroup = matchSide(state, match)
+    val playing = myGroup != null
     val ready = match.p1 != null && match.p2 != null
     when {
         match.status == "pending" && playing && ready ->
@@ -80,7 +80,7 @@ private fun MatchActions(state: ConnectedState, model: ConnectedViewModel, tourn
 private fun MatchSummary(match: PlayMatch, tournament: TournamentDetail) {
     MakeCard {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Kicker("Ronda ${match.round} · Partida ${match.position}")
+            Kicker("Ronda ${match.round} · Partida ${match.position + 1}")
             Pill(statusLabel(match.status), statusTone(match.status))
         }
         Text("${tournament.groupName(match.p1)}  ${match.p1Score ?: "—"}", style = MaterialTheme.typography.titleMedium)
@@ -161,6 +161,11 @@ private fun OrganizerResolve(state: ConnectedState, model: ConnectedViewModel, t
     match: PlayMatch) {
     val organizer = tournament.organizerId == state.account?.id
     if (!organizer || match.status !in listOf("pending", "reported", "disputed")) return
+    if (matchSide(state, match) != null) {
+        Text("Tu grupo juega esta partida: no puedes resolverla. Si hay disputa, platíquenlo o cancela el torneo.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
     MakeCard(accent = PactoCyan) {
         Text("Resolver como organizador", style = MaterialTheme.typography.titleMedium)
         Text("Úsalo si hay disputa, si el rival no respondió en 24 h o si un grupo no se presentó.",
@@ -171,4 +176,12 @@ private fun OrganizerResolve(state: ConnectedState, model: ConnectedViewModel, t
             }
         }
     }
+}
+
+/** Grupo con el que juegas esta partida: el elegido si está en ella; si no, cualquiera de tus grupos que juegue. */
+internal fun matchSide(state: ConnectedState, match: PlayMatch): String? {
+    val players = listOfNotNull(match.p1, match.p2)
+    val selected = state.group?.id
+    if (selected != null && selected in players) return selected
+    return state.social.groups.items.map { it.id }.firstOrNull { it in players }
 }

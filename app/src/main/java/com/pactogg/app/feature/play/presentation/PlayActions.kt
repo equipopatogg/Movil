@@ -313,7 +313,7 @@ fun ConnectedViewModel.reportMatch() {
     perform {
         try {
             val updated = play.reportMatch(match.id, first, second,
-                state.value.group?.id?.takeIf { it == match.p1 || it == match.p2 },
+                matchSide(state.value, match),
                 photo.bytes, photo.mimeType)
             mutable.update { it.copy(notice = "Resultado enviado. El otro grupo debe confirmarlo.",
                 play = it.play.copy(match = updated, reportPhoto = null)) }
