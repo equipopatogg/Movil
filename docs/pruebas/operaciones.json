@@ -507,6 +507,8 @@
       "com.pactogg.app.feature.assist.ScoreParserTest",
       "com.pactogg.app.feature.assist.AiIdeasViewModelTest",
       "com.pactogg.app.feature.assist.OcrLifetimeTest",
+      "com.pactogg.app.feature.manage.ManageViewModelTest",
+      "com.pactogg.app.feature.connected.data.PhotoSelectionTest",
       "com.pactogg.app.feature.onboarding.TutorialTest",
       "com.pactogg.app.feature.manage.ManageRulesTest",
       "com.pactogg.app.feature.auth.logout.GoogleSignOutStoreTest",
