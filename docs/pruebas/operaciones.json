@@ -510,7 +510,10 @@
       "com.pactogg.app.feature.manage.ManageViewModelTest",
       "com.pactogg.app.feature.connected.data.PhotoSelectionTest",
       "com.pactogg.app.feature.onboarding.TutorialTest",
-      "com.pactogg.app.feature.manage.ManageRulesTest"
+      "com.pactogg.app.feature.manage.ManageRulesTest",
+      "com.pactogg.app.feature.auth.logout.GoogleSignOutStoreTest",
+      "com.pactogg.app.feature.play.presentation.BracketGeometryTest",
+      "com.pactogg.app.feature.play.presentation.TournamentTeamRulesTest"
     ],
     "integration": [
       "com.pactogg.app.integration.ApiIntegrationTest",

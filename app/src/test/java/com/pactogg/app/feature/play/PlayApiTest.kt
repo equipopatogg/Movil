@@ -116,6 +116,20 @@ class PlayApiTest {
         }
     }
 
+    @Test fun PL_04_teamSizeAndPlayersTravelWithCreateAndJoin() = runBlocking {
+        ApiTestFixture().use { f ->
+            f.prepare()
+            f.server.enqueue(ApiTestFixture.json(ApiTestFixture.envelope(tournament), 201))
+            f.play.createTournament(GroupId, NewTournament("Mortal Kombat", 4, 0, "2099-11-10T00:00:00Z", 1,
+                listOf(UserId)))
+            val created = f.server.takeRequest().body.readUtf8()
+            assertTrue(created.contains("\"team_size\":1")); assertTrue(created.contains("\"players\":[\"$UserId\"]"))
+            f.server.enqueue(ApiTestFixture.json(ApiTestFixture.envelope(tournament)))
+            f.play.joinTournament("ABCD12", GroupId, "join-key", listOf(OtherId))
+            assertTrue(f.server.takeRequest().body.readUtf8().contains("\"players\":[\"$OtherId\"]"))
+        }
+    }
+
     @Test fun PL_04_nullNextMatchMeansNoMatch() = runBlocking {
         ApiTestFixture().use { f ->
             f.prepare()

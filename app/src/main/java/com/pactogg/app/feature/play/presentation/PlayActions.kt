@@ -6,14 +6,11 @@ import androidx.lifecycle.viewModelScope
 import com.pactogg.app.core.network.ApiFailure
 import com.pactogg.app.feature.connected.data.PreparedPhoto
 import com.pactogg.app.feature.connected.domain.Challenge
-import com.pactogg.app.feature.connected.domain.InputRules
 import com.pactogg.app.feature.connected.domain.Member
 import com.pactogg.app.feature.connected.presentation.ConnectedRoute
 import com.pactogg.app.feature.connected.presentation.ConnectedViewModel
 import com.pactogg.app.feature.connected.presentation.ListState
 import com.pactogg.app.feature.play.domain.Commitment
-import com.pactogg.app.feature.play.domain.TournamentSizes
-import com.pactogg.app.feature.play.domain.NewTournament
 import com.pactogg.app.feature.play.domain.Notice
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
@@ -197,56 +194,6 @@ fun ConnectedViewModel.completeCommitment(item: Commitment, asCreditor: Boolean)
 
 // ------------------------------------------------------------------ Torneos (PL-04)
 
-fun ConnectedViewModel.tournamentForm(value: TournamentForm) {
-    if (!state.value.busy) updatePlay { it.copy(form = value) }
-}
-
-fun ConnectedViewModel.createTournament() {
-    val group = state.value.group ?: return
-    val form = state.value.play.form
-    val date = InputRules.localDeadline(form.date.trim())
-    val max = form.maxGroups.toIntOrNull()
-    val entry = form.entryPoints.toIntOrNull()
-    val draft = date?.let { day ->
-        val sizeOk = max?.let { it in TournamentSizes } == true
-        if (form.game.isNotBlank() && sizeOk && (entry ?: -1) in 0..500) {
-            NewTournament(form.game, max ?: 0, entry ?: 0, day)
-        } else null
-    }
-    if (draft == null) {
-        mutable.update { it.copy(error = "Escribe el juego, elige 4, 8 o 16 grupos, inscripción de 0 a 500 " +
-            "y elige la fecha en el calendario.") }
-        return
-    }
-    perform {
-        val created = play.createTournament(group.id, draft)
-        mutable.update { it.copy(route = ConnectedRoute.TOURNAMENT_PLAY, tournamentsLoaded = false,
-            notice = "Torneo creado. Comparte el código ${created.code.orEmpty()} con los otros grupos.",
-            play = it.play.copy(tournament = created, form = TournamentForm())) }
-    }
-}
-
-fun ConnectedViewModel.tournamentCode(value: String) {
-    if (!state.value.busy) updatePlay { it.copy(joinCode = value.trim().take(40), joinKey = null) }
-}
-
-fun ConnectedViewModel.joinTournament() {
-    val group = state.value.group
-    val code = state.value.play.joinCode
-    if (group == null || code.length < 4) {
-        mutable.update { it.copy(error = "Elige tu grupo y escribe el código del torneo.") }
-        return
-    }
-    val key = state.value.play.joinKey ?: UUID.randomUUID().toString()
-    updatePlay { it.copy(joinKey = key) }
-    perform {
-        val joined = play.joinTournament(code, group.id, key)
-        mutable.update { it.copy(route = ConnectedRoute.TOURNAMENT_PLAY, tournamentsLoaded = false,
-            notice = "Tu grupo quedó inscrito.", play = it.play.copy(tournament = joined, joinCode = "",
-                joinKey = null)) }
-    }
-}
-
 fun ConnectedViewModel.openTournament(id: String) = perform {
     val detail = play.tournament(id)
     mutable.update { it.copy(route = ConnectedRoute.TOURNAMENT_PLAY, play = it.play.copy(tournament = detail)) }
@@ -313,7 +260,7 @@ fun ConnectedViewModel.reportMatch() {
     perform {
         try {
             val updated = play.reportMatch(match.id, first, second,
-                state.value.group?.id?.takeIf { it == match.p1 || it == match.p2 },
+                matchSide(state.value, match),
                 photo.bytes, photo.mimeType)
             mutable.update { it.copy(notice = "Resultado enviado. El otro grupo debe confirmarlo.",
                 play = it.play.copy(match = updated, reportPhoto = null)) }

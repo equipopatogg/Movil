@@ -3,6 +3,10 @@
 Versión semántica en `app/build.gradle.kts` (`appVersionName`); el `versionCode` lo pone CI. Cada versión publicada lleva una etiqueta `vX.Y.Z` en Git. Política completa en `docs/versiones.md`.
 
 ## Sin publicar
+- Cuentas: al cerrar sesión, eliminar la cuenta o vencer la sesión se olvida también la cuenta de Google elegida; "Continuar con Google" vuelve a mostrar el selector y ya se puede entrar con otra cuenta.
+- Torneos: el cuadro se dibuja como bracket de verdad, con columnas por ronda y líneas que unen cada partida con la siguiente (la rama del ganador se resalta). "Iniciar torneo" se habilita con 2 grupos inscritos contando el del organizador (antes pedía 3); salir del torneo solo aparece al administrador de un grupo que no organiza; la partida reconoce tu lado aunque tengas elegido otro de tus grupos; el organizador ya no ve "Resolver" en partidas donde juega su grupo; motivo de cancelación legible; el organizador puede cancelar también con el torneo en curso; mensajes de error de torneos más claros.
+- Torneos por equipos (backend 010-R5b): al crear se pide cuántos juegan por equipo (desde 1, uno contra uno) y se eligen los jugadores; para unirse se busca el torneo con el código, se elige con qué grupo y quiénes juegan. Una persona solo puede estar en un equipo por torneo (el error dice quién). El detalle muestra jugadores por equipo y la marca "Juegas"; la partida usa el grupo donde te eligieron.
+- Pruebas nuevas: `GoogleSignOutStoreTest`, `BracketGeometryTest`, `TournamentTeamRulesTest` y `PlayApiTest.PL_04_teamSizeAndPlayersTravelWithCreateAndJoin`.
 - Gestión completa (PL-16): la app usa 94 de 97 operaciones del backend (las 3 restantes son de infraestructura). Cuenta y seguridad (cambiar contraseña, avisos por tipo, aviso de privacidad, logros), administración del grupo (reglas, código, roles, expulsar, reportes, historial, salir y eliminar), editar/cancelar/repetir retos, reemplazar o borrar evidencias, guardar en la Fama, y editar/invitar/cancelar torneos con bracket completo.
 - Pruebas nuevas: `ManageRulesTest`, `ManageApiTest`, `ManageSecurityTest`.
 - Mensaje para contraseñas filtradas (`PASSWORD_COMPROMISED`).

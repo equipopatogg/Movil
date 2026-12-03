@@ -1,12 +1,15 @@
 package com.pactogg.app.core.di
 
 import android.content.Context
+import androidx.credentials.ClearCredentialStateRequest
+import androidx.credentials.CredentialManager
 import com.pactogg.app.BuildConfig
 import com.pactogg.app.core.network.ApiClientFactory
 import com.pactogg.app.core.network.PactoApi
 import com.pactogg.app.core.offline.OfflineCache
 import com.pactogg.app.core.session.SessionManager
 import com.pactogg.app.feature.auth.data.EncryptedSessionStore
+import com.pactogg.app.feature.auth.data.GoogleSignOutStore
 import com.pactogg.app.feature.auth.domain.SessionStore
 import com.pactogg.app.feature.connected.data.ApiProductRepository
 import com.pactogg.app.feature.connected.domain.ProductRepository
@@ -16,10 +19,16 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 @Module
 @InstallIn(SingletonComponent::class)
 object ConnectedModule {
+    private val credentialScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     @Provides
     @Singleton
     fun api(factory: ApiClientFactory, offline: OfflineCache): PactoApi {
@@ -45,7 +54,12 @@ object ConnectedModule {
 
     @Provides
     @Singleton
-    fun store(@ApplicationContext context: Context): SessionStore = EncryptedSessionStore(context)
+    fun store(@ApplicationContext context: Context): SessionStore =
+        GoogleSignOutStore(EncryptedSessionStore(context)) {
+            credentialScope.launch {
+                runCatching { CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest()) }
+            }
+        }
 
     @Provides
     @Singleton

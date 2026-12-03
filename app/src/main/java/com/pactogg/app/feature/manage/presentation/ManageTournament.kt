@@ -47,7 +47,7 @@ internal fun TournamentSection(state: ConnectedState, ui: ManageState, manage: M
                 score)
         }
     }
-    if (tournament.organizerId == state.account?.id && tournament.status == "open") {
+    if (tournament.organizerId == state.account?.id && tournament.status in setOf("open", "in_progress")) {
         OrganizerCard(state, tournament, ui, manage)
     }
 }
@@ -62,7 +62,7 @@ private fun OrganizerCard(state: ConnectedState, tournament: TournamentDetail, u
     if (cancel) ActionConfirmation("¿Cancelar el torneo?", "Las inscripciones en puntos regresan a cada grupo.",
         "Cancelar torneo", !ui.busy, onConfirm = { manage.cancelTournament(tournament.id); cancel = false },
         onDismiss = { cancel = false })
-    MakeCard {
+    if (tournament.status == "open") MakeCard {
         Kicker("Organizador", PactoCyan)
         MakeField("Juego", game, { game = it.take(60) })
         Segmented(ManageRules.TournamentSizes.map { it.toString() }, size) { size = it }

@@ -31,7 +31,9 @@ data class FameEntry(val contractId: String, val executor: String?, val game: St
 data class ShameEntry(val contractId: String, val label: String, val executor: String?, val game: String,
     val condition: String)
 
-data class TournamentGroup(val groupId: String, val name: String, val isOrganizer: Boolean)
+/** Grupo inscrito; playerCount y playing describen su equipo en el torneo (010-R5b). */
+data class TournamentGroup(val groupId: String, val name: String, val isOrganizer: Boolean,
+    val playerCount: Int = 0, val playing: Boolean = false)
 
 data class PlayMatch(val id: String, val tournamentId: String, val round: Int, val position: Int, val p1: String?,
     val p2: String?, val p1Score: Int?, val p2Score: Int?, val winner: String?, val status: String,
@@ -41,7 +43,8 @@ data class PlayMatch(val id: String, val tournamentId: String, val round: Int, v
 data class TournamentDetail(val id: String, val groupId: String, val organizerId: String, val game: String,
     val format: String, val maxGroups: Int, val entryPoints: Int, val prizePool: Int, val scheduledAt: String,
     val participants: List<String>, val groups: List<TournamentGroup>, val status: String, val winner: String?,
-    val code: String?, val cancelReason: String?, val rounds: Int, val matches: List<PlayMatch>) {
+    val code: String?, val cancelReason: String?, val rounds: Int, val matches: List<PlayMatch>,
+    val teamSize: Int? = null) {
     fun groupName(id: String?): String = when (id) {
         null -> "Por definir"
         else -> groups.firstOrNull { it.groupId == id }?.name?.takeIf { it.isNotBlank() } ?: "Grupo"
@@ -70,7 +73,12 @@ val EvidenceReportReasons = listOf(
 /** Tamaños que acepta el backend para el cuadro de eliminación directa (TOR-01). */
 val TournamentSizes = listOf(4, 8, 16)
 
-data class NewTournament(val game: String, val maxGroups: Int, val entryPoints: Int, val scheduledAt: String)
+/** Jugadores por equipo (010-R5b): de 1 (uno contra uno) a 20. */
+val TeamSizes = 1..20
+
+/** teamSize: jugadores por equipo (1 = uno contra uno); players: user_id del equipo del grupo organizador. */
+data class NewTournament(val game: String, val maxGroups: Int, val entryPoints: Int, val scheduledAt: String,
+    val teamSize: Int? = null, val players: List<String> = emptyList())
 
 @Suppress("TooManyFunctions")
 interface PlayRepository {
@@ -95,7 +103,8 @@ interface PlayRepository {
 
     suspend fun createTournament(groupId: String, input: NewTournament): TournamentDetail
     suspend fun tournament(id: String): TournamentDetail
-    suspend fun joinTournament(codeOrId: String, groupId: String, idempotencyKey: String): TournamentDetail
+    suspend fun joinTournament(codeOrId: String, groupId: String, idempotencyKey: String,
+        players: List<String> = emptyList()): TournamentDetail
     suspend fun leaveTournament(id: String, groupId: String)
     suspend fun startTournament(id: String): TournamentDetail
     suspend fun match(id: String): PlayMatch
