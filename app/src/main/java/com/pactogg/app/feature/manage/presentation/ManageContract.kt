@@ -91,17 +91,23 @@ private fun EditCard(contract: Challenge, version: Int, ui: ManageState, manage:
 @Composable
 private fun AdminCancelCard(contract: Challenge, ui: ManageState, manage: ManageViewModel) {
     var reason by rememberSaveable(contract.id) { mutableStateOf("") }
+    var cancel by rememberSaveable(contract.id) { mutableStateOf(false) }
+    if (cancel) ConfirmWriteDialog(contract.id, "¿Cancelar este reto?", "Se devolverán las fianzas.",
+        "Cancelar reto", !ui.busy, { cancel = false }) { manage.adminCancel(contract.id, reason) }
     MakeCard(accent = PactoOrange) {
         Kicker("Cancelar como administrador", PactoOrange)
         MakeField("Motivo (5 a 140)", reason, { reason = it.take(140) })
         MakeButton("Cancelar y devolver fianzas", ButtonKind.Ghost, enabled = !ui.busy && ManageRules.reason(reason),
-            icon = null) { manage.adminCancel(contract.id, reason) }
+            icon = null) { cancel = true }
     }
 }
 
 @Composable
 private fun EvidenceCard(contract: Challenge, evidence: Evidence, ui: ManageState, manage: ManageViewModel) {
     var link by rememberSaveable(evidence.id) { mutableStateOf("") }
+    var delete by rememberSaveable(evidence.id) { mutableStateOf(false) }
+    if (delete) ConfirmWriteDialog(evidence.id, "¿Borrar esta evidencia?", "No se puede deshacer.", "Borrar",
+        !ui.busy, { delete = false }) { manage.deleteEvidence(evidence.id) }
     MakeCard {
         Kicker(if (evidence.type == "photo") "Foto" else "Enlace", PactoCyan)
         InfoRow("Moderación", statusLabel(evidence.moderation))
@@ -111,7 +117,7 @@ private fun EvidenceCard(contract: Challenge, evidence: Evidence, ui: ManageStat
                 manage.replaceLink(contract.id, evidence.id, link)
             }
             MakeButton("Borrar evidencia", ButtonKind.Ghost, enabled = !ui.busy, icon = null) {
-                manage.deleteEvidence(evidence.id)
+                delete = true
             }
         }
         if (contract.status == "fulfilled" && evidence.type == "photo") {

@@ -45,7 +45,7 @@ internal fun VoiceScreen(state: ConnectedState, model: ConnectedViewModel) {
         }
         Kicker("Grupo privado · ${group.name}", PactoCyan)
         PhraseCard(state, model)
-        if (play.voiceUnavailable) {
+        if (play.voiceUnavailable || play.voiceRetryAt > System.currentTimeMillis()) {
             MakeCard(accent = PactoOrange) {
                 Text("La IA no está disponible; escríbelo a mano.", style = MaterialTheme.typography.titleSmall)
                 Text("Tu frase se copia al formulario para que no la pierdas.",
@@ -77,7 +77,14 @@ private fun PhraseCard(state: ConnectedState, model: ConnectedViewModel) {
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         MakeField("Tu frase", state.play.phrase, { model.phrase(it) }, multiline = true,
             hint = "Ej.: Reto a Dani a ganar 3 partidas de Halo; quien pierda invita las pizzas.")
-        MakeButton("Convertir en reto", enabled = !state.busy && state.play.phrase.isNotBlank()) {
+        val deadline = state.play.voiceRetryAt
+        val waiting by androidx.compose.runtime.produceState(false, deadline) {
+            val remaining = deadline - System.currentTimeMillis()
+            value = remaining > 0
+            if (value) kotlinx.coroutines.delay(remaining)
+            value = false
+        }
+        MakeButton("Convertir en reto", enabled = !waiting && !state.busy && state.play.phrase.isNotBlank()) {
             model.parsePhrase()
         }
     }

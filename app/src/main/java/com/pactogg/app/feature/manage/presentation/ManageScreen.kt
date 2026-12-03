@@ -57,7 +57,22 @@ private fun manageTitle(section: ManageSection, state: ConnectedState): Pair<Str
 }
 
 @Composable
-fun ManageScreen(state: ConnectedState, model: ConnectedViewModel, manage: ManageViewModel = viewModel()) {
+fun ManageScreen(state: ConnectedState, model: ConnectedViewModel) {
+    val context = "${state.account?.id}:${state.group?.id}:${state.manageSection}"
+    androidx.compose.runtime.key(context) { ScopedManageScreen(state, model) }
+}
+
+@Composable
+private fun ScopedManageScreen(state: ConnectedState, model: ConnectedViewModel) {
+    val parent = checkNotNull(androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner.current)
+        as androidx.lifecycle.HasDefaultViewModelProviderFactory
+    val owner = androidx.compose.runtime.remember { object : androidx.lifecycle.ViewModelStoreOwner {
+        override val viewModelStore = androidx.lifecycle.ViewModelStore()
+    } }
+    androidx.compose.runtime.DisposableEffect(owner) { onDispose { owner.viewModelStore.clear() } }
+    val manage: ManageViewModel = viewModel(viewModelStoreOwner = owner,
+        factory = parent.defaultViewModelProviderFactory,
+        extras = parent.defaultViewModelCreationExtras)
     val ui by manage.state.collectAsStateWithLifecycle()
     val section = ManageSection.entries.firstOrNull { it.name == state.manageSection } ?: ManageSection.ACCOUNT
     LaunchedEffect(ui.closed) {
@@ -94,6 +109,15 @@ private fun ManageMessages(ui: ManageState, manage: ManageViewModel) {
 }
 
 /** Renglón con interruptor (avisos y código de invitación). */
+@Composable
+internal fun ConfirmWriteDialog(resource: String, title: String, message: String, label: String, enabled: Boolean,
+    close: () -> Unit, write: () -> Unit) {
+    val pending = androidx.compose.runtime.remember(resource) { ConfirmedWrite(write) }
+    androidx.compose.runtime.DisposableEffect(pending) { onDispose { pending.dismiss() } }
+    com.pactogg.app.feature.connected.presentation.ActionConfirmation(title, message, label, enabled,
+        onConfirm = { pending.confirm(); close() }, onDismiss = { pending.dismiss(); close() })
+}
+
 @Composable
 internal fun ToggleRow(label: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,

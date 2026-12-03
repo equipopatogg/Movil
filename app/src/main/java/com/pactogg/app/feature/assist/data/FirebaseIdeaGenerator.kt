@@ -26,24 +26,30 @@ class FirebaseIdeaGenerator @Inject constructor(
 ) : ChallengeIdeaGenerator {
     override suspend fun ideas(game: String): List<AiIdea> {
         if (FirebaseApp.getApps(context).isEmpty()) throw AssistUnavailable("Firebase no configurado")
-        val text = try {
+        val text = geminiResponse {
             withTimeoutOrNull(TimeoutMillis) {
                 Firebase.ai(backend = GenerativeBackend.googleAI())
                     .generativeModel(BuildConfig.GEMINI_MODEL)
                     .generateContent(IdeaPrompt.build(game))
                     .text
             }
-        } catch (error: FirebaseAIException) {
-            throw AssistUnavailable("Gemini respondió con error", error)
-        } catch (error: IOException) {
-            throw AssistUnavailable("Sin conexión con Gemini", error)
-        } catch (error: IllegalStateException) {
-            throw AssistUnavailable("Firebase AI Logic no está listo", error)
         }
         return IdeaPrompt.parse(text.orEmpty()).ifEmpty { throw AssistUnavailable("Sin ideas válidas") }
     }
 
-    private companion object {
-        const val TimeoutMillis = 20_000L
+    internal companion object {
+        private const val TimeoutMillis = 20_000L
+
+        internal suspend fun geminiResponse(call: suspend () -> String?): String? = try {
+            call()
+        } catch (error: FirebaseAIException) {
+            throw AssistUnavailable("Gemini respondió con error", error)
+        } catch (error: IOException) {
+            throw AssistUnavailable("Sin conexión con Gemini", error)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: IllegalStateException) {
+            throw AssistUnavailable("Firebase AI Logic no está listo", error)
+        }
     }
 }

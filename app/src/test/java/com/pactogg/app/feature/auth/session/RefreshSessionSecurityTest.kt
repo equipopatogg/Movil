@@ -13,6 +13,22 @@ import org.junit.experimental.categories.Category
 /** AUTH-03: explicit operation cases; shared helpers only prepare test infrastructure/data. */
 @Category(SecurityChecks::class)
 class RefreshSessionSecurityTest {
+    @Test fun AUTH_03_dnsFailureKeepsSessionUntilConnectionReturns() = runBlocking {
+        ApiTestFixture().use { f ->
+            f.prepare()
+            val saved = f.store.saved
+            val offline = object : com.pactogg.app.core.network.PactoApi by f.api {
+                override suspend fun refresh(body: com.pactogg.app.feature.auth.data.RefreshRequest): Nothing =
+                    throw java.net.UnknownHostException()
+            }
+            val reopened = com.pactogg.app.core.session.SessionManager(offline, f.store) { 200000 }
+            assertTrue(runCatching { reopened.restore() }.exceptionOrNull() is java.net.UnknownHostException)
+            assertEquals(saved, f.store.saved)
+            assertEquals(saved, reopened.current.value)
+            assertEquals(0, f.server.requestCount)
+        }
+    }
+
     @Test fun AUTH_03_rejectedRotationClearsPreviousSession() = runBlocking {
         ApiTestFixture().use { fixture ->
             fixture.prepare(true)
@@ -52,6 +68,7 @@ class RefreshSessionSecurityTest {
             fixture.server.enqueue(ApiTestFixture.json("""{"code":"RATE_LIMITED","message":"$Sensitive"}""", 429))
             val error = runCatching { fixture.now = 200000; fixture.sessions.restore() }.exceptionOrNull() as ApiFailure
             assertEquals(429, error.status)
+            assertNotNull(fixture.store.saved)
             assertEquals(1, fixture.server.requestCount)
             assertFalse(error.toString().contains(Sensitive))
         }

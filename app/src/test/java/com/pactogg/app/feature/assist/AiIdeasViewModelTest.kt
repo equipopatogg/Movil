@@ -25,6 +25,28 @@ import org.junit.experimental.categories.Category
 @OptIn(ExperimentalCoroutinesApi::class)
 @Category(UnitChecks::class)
 class AiIdeasViewModelTest {
+    @Test fun geminiPropagatesOriginalCancellation() = runTest {
+        val stopped = kotlinx.coroutines.CancellationException("pantalla cerrada")
+        val actual = runCatching {
+            com.pactogg.app.feature.assist.data.FirebaseIdeaGenerator.geminiResponse { throw stopped }
+        }.exceptionOrNull()
+        org.junit.Assert.assertSame(stopped, actual)
+    }
+
+    @Test fun oldGeminiCompletionCannotOverwriteNewGame() = runTest(dispatcher) {
+        lateinit var old: kotlin.coroutines.Continuation<List<AiIdea>>
+        val model = AiIdeasViewModel(object : ChallengeIdeaGenerator {
+            override suspend fun ideas(game: String): List<AiIdea> = if (game == "Halo") {
+                kotlin.coroutines.suspendCoroutine { old = it }
+            } else listOf(AiIdea("Nueva", game))
+        })
+        model.game("Halo"); model.generate(); runCurrent()
+        model.game("Kart"); model.generate(); runCurrent()
+        old.resumeWith(Result.success(listOf(AiIdea("Antigua", "Halo")))); runCurrent()
+        assertEquals("Kart", model.state.value.ideas.single().condition)
+        assertNull(model.state.value.error)
+    }
+
     private val dispatcher = StandardTestDispatcher()
     private val asked = mutableListOf<String>()
     private var fail = false
@@ -48,6 +70,17 @@ class AiIdeasViewModelTest {
         assertFalse(model.state.value.loading)
         assertEquals("Gana saliendo en último lugar", model.state.value.ideas.single().condition)
         assertNull(model.state.value.error)
+    }
+
+    @Test fun PL_14_editingGameDropsPendingAndCompletedIdeas() = runTest(dispatcher) {
+        val model = AiIdeasViewModel(generator)
+        model.game("Halo"); model.generate(); model.game("Kart"); runCurrent()
+        assertTrue(model.state.value.ideas.isEmpty())
+        assertFalse(model.state.value.loading)
+        model.generate(); runCurrent()
+        assertTrue(model.state.value.ideas.isNotEmpty())
+        model.game("Halo")
+        assertTrue(model.state.value.ideas.isEmpty())
     }
 
     @Test fun PL_14_invalidGameNeverCallsTheModel() = runTest(dispatcher) {

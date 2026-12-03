@@ -65,16 +65,25 @@ class SessionManager(internal val api: PactoApi, private val store: SessionStore
             val session = mutable.value ?: throw ApiFailure(401, "UNAUTHORIZED")
             if (previous != null && previous !== session) return@withLock session
             if (previous == null && session.expiresAtMillis > now() + 30000) return@withLock session
-            var committed = false
+            var safeToKeep = false
             try {
                 val fresh = api.refresh(RefreshRequest(session.refreshToken)).checked(200).data.toDomain(now())
                 store.write(fresh)
                 mutable.value = fresh
-                committed = true
+                safeToKeep = true
                 fresh
+            } catch (error: java.net.UnknownHostException) {
+                safeToKeep = true // DNS failed before the refresh could reach the issuer.
+                throw error
+            } catch (error: java.net.ConnectException) {
+                safeToKeep = true // No socket connection, hence no rotation.
+                throw error
+            } catch (error: ApiFailure) {
+                safeToKeep = error.status == 429 // Explicit rejection before processing.
+                throw error
             } finally {
                 // A lost rotating-refresh response cannot safely be replayed with the old token.
-                if (!committed) withContext(NonCancellable) { clearLocked() }
+                if (!safeToKeep) withContext(NonCancellable) { clearLocked() }
             }
         }
     }

@@ -41,7 +41,9 @@ internal fun ConnectedViewModel.applyGroup(group: Group) {
     queryVersion++
     mutable.value.selectedPhoto?.clear()
     val idea = mutable.value.play.pendingIdea
-    mutable.update { it.copy(play = it.play.copy(pendingIdea = null, afterGroup = null), group = group, contract = null,
+    mutable.update { it.copy(play = it.play.copy(pendingIdea = null, afterGroup = null, phrase = "",
+        voiceDraft = null, voiceUnavailable = false, iOwe = emptyList(), owedToMe = emptyList()),
+        group = group, contract = null,
         contractStateStale = false,
         evidence = null, evidenceItems = emptyList(), evidenceLoaded = false, evidenceUnavailable = false,
         evidenceBlockedId = null, selectedPhoto = null, link = "",

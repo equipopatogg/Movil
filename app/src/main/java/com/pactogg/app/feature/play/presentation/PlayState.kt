@@ -56,6 +56,8 @@ data class PlayState(
     val joinKey: String? = null,
     val scoreFirst: String = "",
     val scoreSecond: String = "",
+    val autoFirst: Boolean = false,
+    val autoSecond: Boolean = false,
     val reportPhoto: PreparedPhoto? = null,
     val disputeReason: String = "",
     // Voz
@@ -70,4 +72,5 @@ data class PlayState(
     val phrase: String = "",
     val voiceDraft: VoiceDraft? = null,
     val voiceUnavailable: Boolean = false,
+    val voiceRetryAt: Long = 0,
 )

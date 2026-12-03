@@ -25,13 +25,14 @@ import com.pactogg.app.ui.theme.PactoOrange
 
 /** Grupo: membresía, puntos, torneos y compromisos para todos; administración y moderación para admins. */
 @Composable
-internal fun GroupSection(state: ConnectedState, ui: ManageState, manage: ManageViewModel) {
+internal fun GroupSection(state: ConnectedState, loaded: ManageState, manage: ManageViewModel) {
     val group = state.group
     if (group == null) {
         EmptyState("Elige un grupo", "Abre un grupo desde Grupos para administrarlo.")
         return
     }
     LaunchedEffect(group.id) { manage.loadGroup(group.id) }
+    val ui = loaded.visibleGroup(group.id)
     PointsCard(ui, manage)
     CommitmentsCard(state, ui, manage)
     if (ui.tournaments.isNotEmpty()) {
@@ -48,6 +49,9 @@ internal fun GroupSection(state: ConnectedState, ui: ManageState, manage: Manage
     }
     LeaveCard(group, ui, manage)
 }
+
+internal fun ManageState.visibleGroup(id: String): ManageState =
+    if (loadedGroupId == id) this else ManageState(busy = busy, error = error)
 
 @Composable
 private fun PointsCard(ui: ManageState, manage: ManageViewModel) {
@@ -158,7 +162,10 @@ private fun ReportsCard(group: Group, ui: ManageState, manage: ManageViewModel) 
                     manage.resolveReport(group.id, report.id, "dismiss")
                 }
                 if (report.targetType == "evidence" || report.targetType == "comment") {
-                    MakeButton("Quitar contenido", ButtonKind.Ghost, enabled = !ui.busy) {
+                    var remove by rememberSaveable(group.id, report.id) { mutableStateOf(false) }
+                    MakeButton("Quitar contenido", ButtonKind.Ghost, enabled = !ui.busy) { remove = true }
+                    if (remove) ConfirmWriteDialog(report.targetId, "¿Quitar contenido?", "No se puede deshacer.",
+                        "Quitar", !ui.busy, { remove = false }) {
                         manage.removeContent(group.id, report.targetType, report.targetId)
                     }
                 }

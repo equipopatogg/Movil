@@ -100,6 +100,7 @@ internal fun ExplorePage(state: ConnectedState, model: ConnectedViewModel) {
 private fun AiIdeasCard(busy: Boolean, onUse: (String, String) -> Unit,
     ai: AiIdeasViewModel = viewModel()) {
     val assist by ai.state.collectAsStateWithLifecycle()
+    androidx.compose.runtime.DisposableEffect(ai) { onDispose { ai.leave() } }
     MakeCard(accent = PactoViolet) {
         Kicker("Ideas con IA · Gemini", PactoCyan)
         MakeField("¿A qué juego?", assist.game, ai::game, hint = "Solo se envía el nombre del juego.")

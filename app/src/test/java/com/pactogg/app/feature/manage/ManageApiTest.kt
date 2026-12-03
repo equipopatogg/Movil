@@ -21,10 +21,113 @@ import org.junit.experimental.categories.Category
 /** PL-16: contrato de red de las operaciones de gestión contra un servidor simulado. */
 @Category(IntegrationChecks::class)
 class ManageApiTest {
+    @Test fun PL_16_readsMembershipAndPrivateGroupLists() = runBlocking {
+        ApiTestFixture().use { f ->
+            f.prepare()
+            fun reply(data: String) = f.server.enqueue(ApiTestFixture.json(ApiTestFixture.envelope(data)))
+            reply("""{"role":"member","points_balance":12}""")
+            assertEquals("member", f.manage.myMembership(GroupId).role)
+            f.server.takeRequest().route("GET", "/api/v1/groups/$GroupId/members/me")
+            reply("""[{"action":"joined"}]""")
+            assertEquals("joined", f.manage.audit(GroupId).single().action)
+            f.server.takeRequest().route("GET", "/api/v1/groups/$GroupId/audit")
+            reply("""[{"game":"Halo"}]""")
+            assertEquals("Halo", f.manage.groupTournaments(GroupId).single().game)
+            f.server.takeRequest().route("GET", "/api/v1/groups/$GroupId/tournaments")
+            reply("""{"items":[{"position":3}]}""")
+            assertEquals(3, f.manage.pointsRanking(GroupId).single().position)
+            f.server.takeRequest().route("GET", "/api/v1/groups/$GroupId/points/ranking")
+        }
+    }
+
+    @Test fun PL_16_publicProfileAndAchievementsMapTheSelectedMember() = runBlocking {
+        ApiTestFixture().use { f ->
+            f.prepare()
+            f.server.enqueue(ApiTestFixture.json(ApiTestFixture.envelope("""{"nickname":"Rival"}""")))
+            assertEquals("Rival", f.manage.publicProfile(OtherId).nickname)
+            f.server.takeRequest().route("GET", "/api/v1/users/$OtherId")
+            f.server.enqueue(ApiTestFixture.json(ApiTestFixture.envelope("""[{"name":"Finalista"}]""")))
+            assertEquals("Finalista", f.manage.achievements(OtherId).single().name)
+            f.server.takeRequest().route("GET", "/api/v1/users/$OtherId/achievements")
+        }
+    }
+
+    @Test fun PL_16_leaveDeleteAndTournamentWritesUseDistinctResources() = runBlocking {
+        ApiTestFixture().use { f ->
+            f.prepare()
+            repeat(3) { f.server.enqueue(ApiTestFixture.json("", 204)) }
+            f.manage.leaveGroup(GroupId)
+            f.server.takeRequest().route("DELETE", "/api/v1/groups/$GroupId/members/me")
+            f.manage.deleteGroup(GroupId)
+            f.server.takeRequest().route("DELETE", "/api/v1/groups/$GroupId")
+            f.play.leaveTournament(OtherId, GroupId)
+            f.server.takeRequest().route("DELETE", "/api/v1/tournaments/$OtherId/join")
+            repeat(2) { f.server.enqueue(ApiTestFixture.json(ApiTestFixture.envelope("{}"))) }
+            f.manage.updateTournament(OtherId, "Halo", 8)
+            val patch = f.server.takeRequest()
+            patch.route("PATCH", "/api/v1/tournaments/$OtherId")
+            assertTrue(patch.body.readUtf8().contains("\"max_groups\":8"))
+            f.manage.cancelTournament(OtherId)
+            f.server.takeRequest().route("POST", "/api/v1/tournaments/$OtherId/cancel")
+        }
+    }
+
+    @Test fun PL_16_replacementBodiesAndSaveFameAreDistinct() = runBlocking {
+        ApiTestFixture().use { f ->
+            f.prepare()
+            repeat(3) { f.server.enqueue(ApiTestFixture.json(ApiTestFixture.envelope("{}"))) }
+            f.manage.replaceEvidenceLink(ContractId, OtherId, "https://example.org/result")
+            val link = f.server.takeRequest()
+            link.route("PUT", "/api/v1/contracts/$ContractId/evidence/$OtherId")
+            assertTrue(link.body.readUtf8().contains("\"type\":\"link\""))
+            f.manage.replaceEvidencePhoto(ContractId, OtherId, byteArrayOf(1, 2), "image/jpeg")
+            val photo = f.server.takeRequest()
+            photo.route("PUT", "/api/v1/contracts/$ContractId/evidence/$OtherId")
+            assertTrue(photo.getHeader("Content-Type").orEmpty().startsWith("multipart/form-data"))
+            f.manage.saveInFame(OtherId)
+            f.server.takeRequest().route("POST", "/api/v1/evidence/$OtherId/save-fame")
+        }
+    }
+
     private fun RecordedRequest.route(method: String, path: String) {
         assertEquals(method, this.method)
         assertEquals(path, this.path?.substringBefore('?'))
         assertEquals("Bearer $Access", getHeader("Authorization"))
+    }
+
+    @Test fun PL_16_destructiveConfirmationsWriteOnceToShownResource() = runBlocking {
+        ApiTestFixture().use { f ->
+            f.prepare()
+            val actions: List<suspend () -> Unit> = listOf({ f.manage.adminCancelContract(ContractId, "a petición") },
+                { f.manage.deleteEvidence(OtherId) }, { f.manage.removeContent(GroupId, "evidence", OtherId) })
+            actions.forEachIndexed { index, write ->
+                fun open() = com.pactogg.app.feature.manage.presentation.ConfirmedWrite { runBlocking { write() } }
+                open().also { it.dismiss(); it.confirm() }
+                val pending = open()
+                assertEquals(index, f.server.requestCount)
+                f.server.enqueue(if (index == 0) ApiTestFixture.json(ApiTestFixture.envelope("{}"))
+                    else ApiTestFixture.json("", 204))
+                pending.confirm(); pending.confirm()
+                assertEquals(index + 1, f.server.requestCount)
+                val request = f.server.takeRequest()
+                when (index) {
+                    0 -> request.route("POST", "/api/v1/contracts/$ContractId/cancel")
+                    1 -> request.route("DELETE", "/api/v1/evidence/$OtherId")
+                    else -> request.route("DELETE", "/api/v1/groups/$GroupId/content/evidence/$OtherId")
+                }
+            }
+        }
+    }
+
+    @Test fun PL_16_consentSendsOnlyTheDisplayedVersion() = runBlocking {
+        ApiTestFixture().use { f ->
+            f.prepare()
+            f.server.enqueue(ApiTestFixture.json(ApiTestFixture.envelope("{}")))
+            f.manage.acceptConsent("2026-10-01")
+            val request = f.server.takeRequest()
+            request.route("POST", "/api/v1/users/me/consent")
+            assertEquals("{\"version\":\"2026-10-01\"}", request.body.readUtf8())
+        }
     }
 
     @Test fun PL_16_changePasswordStoresTheNewSession() = runBlocking {

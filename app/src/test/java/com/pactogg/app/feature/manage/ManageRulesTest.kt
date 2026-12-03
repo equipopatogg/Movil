@@ -1,5 +1,9 @@
 package com.pactogg.app.feature.manage
 
+import com.pactogg.app.feature.manage.presentation.ManageState
+import com.pactogg.app.feature.manage.presentation.visibleGroup
+import com.pactogg.app.feature.manage.domain.Membership
+
 import com.pactogg.app.feature.connected.presentation.ConnectedRoute
 import com.pactogg.app.feature.manage.domain.ContractEdit
 import com.pactogg.app.feature.manage.domain.ManageRules
@@ -16,6 +20,22 @@ import org.junit.experimental.categories.Category
 /** PL-16: reglas locales de la gestión, iguales a las de la API. */
 @Category(UnitChecks::class)
 class ManageRulesTest {
+    @Test fun consentVersionOutsideContractNeverReachesNetwork() = kotlinx.coroutines.runBlocking {
+        com.pactogg.app.testing.shared.ApiTestFixture().use { f ->
+            for (version in listOf("", "x".repeat(21))) {
+                assertTrue(runCatching { f.manage.acceptConsent(version) }.exceptionOrNull() is IllegalArgumentException)
+            }
+            assertEquals(0, f.server.requestCount)
+        }
+    }
+    @Test fun PL_16_oldAdminCannotPopulateFailedOrMemberGroup() {
+        val admin = ManageState(loadedGroupId = "A", membership = Membership("admin", 90))
+        val member = ManageState(loadedGroupId = "B", membership = Membership("member", 12))
+        assertTrue(admin.visibleGroup("A").membership?.role == "admin")
+        assertTrue(admin.copy(error = "sin red").visibleGroup("B").membership == null)
+        assertTrue(member.visibleGroup("B").membership == Membership("member", 12))
+        assertTrue(admin.visibleGroup("B") == ManageState())
+    }
     private val edit = ContractEdit("Halo", "Ganar dos partidas", "Tacos al pastor", 25)
 
     @Test fun PL_16_contractEditFollowsTheApiLimits() {

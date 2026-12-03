@@ -49,6 +49,22 @@ def write_junit(cases):
     ET.ElementTree(root).write(OUT / "TEST-AndroidOffline.xml", encoding="utf-8", xml_declaration=True)
 
 
+def isolate_emulator(call):
+    if call("shell", "getprop", "ro.kernel.qemu").strip() != "1":
+        raise ValueError("Offline automation requires an isolated emulator")
+    if call("shell", "getprop", "sys.boot_completed").strip() != "1":
+        raise ValueError("Android boot incomplete")
+    if call("shell", "pm", "list", "packages", "com.pactogg.app").strip():
+        raise ValueError("Use a fresh emulator without an existing app installation")
+    call("shell", "cmd", "connectivity", "airplane-mode", "enable")
+    for radio in ("wifi", "data"):
+        call("shell", "svc", radio, "disable")
+    if call("shell", "settings", "get", "global", "airplane_mode_on").strip() != "1":
+        raise ValueError("Airplane mode not confirmed")
+    if call("shell", "ip", "-o", "addr", "show", "up", "scope", "global").strip():
+        raise ValueError("Emulator still has an active network address")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--device", required=True, help="Explicit serial; use a fresh isolated emulator")
@@ -65,6 +81,7 @@ def main():
     try:
         if call("get-state").strip() != "device":
             raise ValueError("Selected device is not online")
+        isolate_emulator(call)
         environment["api"] = call("shell", "getprop", "ro.build.version.sdk").strip()
         environment["abi"] = call("shell", "getprop", "ro.product.cpu.abi").strip()
         for relative in ("app/build/outputs/apk/debug/app-debug.apk",

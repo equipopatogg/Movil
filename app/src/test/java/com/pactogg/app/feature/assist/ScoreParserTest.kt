@@ -22,6 +22,7 @@ class ScoreParserTest {
         assertNull(ScoreParser.parse("Sin marcador en esta foto"))
         assertNull(ScoreParser.parse("Ronda 1: 3 - 1, ronda 2: 0 - 2"))
         assertNull(ScoreParser.parse("Partida a las 18:30"))
+        assertNull(ScoreParser.parse("Partida a las 9:30"))
         assertNull(ScoreParser.parse("1234 - 1"))
         assertNull(ScoreParser.parse("versión 1.2 - 3"))
     }

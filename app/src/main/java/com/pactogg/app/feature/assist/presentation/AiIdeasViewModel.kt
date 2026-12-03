@@ -27,7 +27,22 @@ class AiIdeasViewModel @Inject constructor(private val generator: ChallengeIdeaG
     private val mutable = MutableStateFlow(AiIdeasState())
     val state = mutable.asStateFlow()
 
-    fun game(value: String) = mutable.update { it.copy(game = value.take(IdeaPrompt.MaxGame), error = null) }
+    private var request: kotlinx.coroutines.Job? = null
+    private var generation = 0L
+
+    fun leave() {
+        generation++
+        request?.cancel()
+        mutable.value = AiIdeasState(used = mutable.value.used)
+    }
+
+    fun game(value: String) {
+        val next = value.take(IdeaPrompt.MaxGame)
+        if (next == mutable.value.game) return
+        generation++
+        request?.cancel()
+        mutable.update { it.copy(game = next, ideas = emptyList(), loading = false, error = null) }
+    }
 
     fun generate() {
         val current = mutable.value
@@ -38,12 +53,14 @@ class AiIdeasViewModel @Inject constructor(private val generator: ChallengeIdeaG
             current.used >= MaxPerSession -> mutable.update { it.copy(error = TooMany) }
             else -> {
                 mutable.update { it.copy(loading = true, error = null, ideas = emptyList(), used = it.used + 1) }
-                viewModelScope.launch {
+                val ticket = generation
+                request = viewModelScope.launch {
                     val result = try {
                         Result.success(generator.ideas(game))
                     } catch (error: AssistUnavailable) {
                         Result.failure(error)
                     }
+                    if (ticket != generation) return@launch
                     mutable.update {
                         it.copy(loading = false, ideas = result.getOrDefault(emptyList()),
                             error = if (result.isFailure) Unavailable else null)
