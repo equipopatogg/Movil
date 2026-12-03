@@ -127,6 +127,9 @@ interface ManageApi {
     suspend fun adminCancelContract(@Header(Auth) bearer: String, @Path("id") id: String,
         @Body body: JsonObject): Response<ManageEnvelope>
 
+    @POST("api/v1/contracts/{id}/delete")
+    suspend fun deleteContract(@Header(Auth) bearer: String, @Path("id") id: String): Response<Unit>
+
     // ---------------------------------------------------------------- Evidencias (EVI-04..06)
     @PUT("api/v1/contracts/{id}/evidence/{eid}")
     suspend fun replaceEvidenceLink(@Header(Auth) bearer: String, @Path("id") id: String, @Path("eid") eid: String,

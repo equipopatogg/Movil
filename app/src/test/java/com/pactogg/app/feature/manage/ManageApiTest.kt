@@ -95,6 +95,15 @@ class ManageApiTest {
         assertEquals("Bearer $Access", getHeader("Authorization"))
     }
 
+    @Test fun PL_16_adminDeletesAFinishedContract() = runBlocking {
+        ApiTestFixture().use { f ->
+            f.prepare()
+            f.server.enqueue(ApiTestFixture.json("", 204))
+            f.manage.deleteContract(ContractId)
+            f.server.takeRequest().route("POST", "/api/v1/contracts/$ContractId/delete")
+        }
+    }
+
     @Test fun PL_16_destructiveConfirmationsWriteOnceToShownResource() = runBlocking {
         ApiTestFixture().use { f ->
             f.prepare()
