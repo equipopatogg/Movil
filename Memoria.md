@@ -1,3 +1,19 @@
+# Resumen consolidado de pruebas — 2026-12-03
+
+- JVM local: 414/414 aprobadas; clasificación de XML según operaciones.json: 145 unitarias, 143 integración y 126 seguridad. La ejecución fue conjunta, no tres ejecuciones nuevas separadas.
+- Teléfono físico SM-A346M-16: 23/23 aprobadas en 32,813 s, ejecución anterior independiente.
+- Total de ambos conjuntos registrados: 437 aprobadas, sin fallos/errores/omitidas. No representa un único candidato final probado de extremo a extremo; cada ejecución conserva su alcance y versión.
+- No volver a sumar CI histórico, medición de cobertura ni emulador. Detalle y fuentes al inicio de docs/pruebas/correcciones-auditoria-2026-12-02.md.
+
+# Conciliación de pruebas nuevas — 2026-12-03
+
+- Rama fix/correcciones-auditoria, base 95a1d68; sin commit ni push nuevos.
+- ManageViewModelTest contiene 6 métodos: 4 prueban validación/estado del ViewModel y 2 auxiliares (enum/reglas). No son 8 ni un recorrido completo de Gestión.
+- PhotoSelectionTest contiene 7 métodos de validación de MIME, tamaño y sesión; no acredita el selector visual ni permisos. P4 se sustenta además en PickVisualMedia, manifiestos y parseResult cancelado, con límites explícitos en el reporte.
+- El CI 47030928376 (401 JVM y 23 Android) sigue siendo válido para 95a1d68; no acredita estas nuevas clases locales.
+- Root y antimanipulación tienen componentes móviles; Play Integrity es compartido con backend/consola. No se implementan aquí por alcance, no por imposibilidad técnica.
+- Deep links, WorkManager y Offline-First completos permanecen pospuestos, no son defectos nuevos de este encargo.
+- Conteo y ejecución final: ver docs/pruebas/correcciones-auditoria-2026-12-02.md, apartado de conciliación del 3 de diciembre.
 # Bloques PL-01 a PL-05 y arreglos de CI — 2026-11-14 (tarde)
 
 - Pantallas escritas y compiladas: jurado/votación (PL-01), avisos con campana (PL-02), palabra y ranking (PL-03), torneos para jugar con partida (PL-04) y reto por voz (PL-05). Ninguna se ha probado todavía en teléfono.

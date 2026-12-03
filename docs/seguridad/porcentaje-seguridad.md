@@ -18,9 +18,9 @@ Fecha: 2026-11-26. Versión: 1.1.0.
 | PRIVACY | 4 | 4 | 0 | 0 |
 | **Total** | **31** | **28** | **1** | **2** |
 
-**% seguridad = (28 + 0.5) ÷ 31 = 91.9 %.** Sin contar resiliencia (la app no maneja dinero): 27 ÷ 27 = **100 %**.
+**% seguridad = (28 + 0.5) ÷ 31 = 91.9 %.** No se excluye resiliencia del denominador: que no haya dinero real no elimina estos riesgos.
 
-**Vulnerabilidades críticas abiertas: 0.** Es un criterio de compuerta, no un número escrito a mano: el PR no se puede fusionar si Gitleaks encuentra un secreto, Semgrep da un ERROR, Trivy encuentra una vulnerabilidad CRITICAL o HIGH con corrección, Lint o Detekt dan una advertencia, o falla cualquier prueba de seguridad (compuerta de calidad de `android-ci.yml`).
+**Alcance de vulnerabilidades:** no se identificaron vulnerabilidades críticas en el alcance revisado. Las compuertas de CI son controles automatizados; su aprobación no garantiza ausencia de vulnerabilidades. El resultado depende de reglas, bases de vulnerabilidades y fuentes examinadas en cada ejecución.
 
 ## Detalle de controles
 
@@ -61,3 +61,22 @@ Fecha: 2026-11-26. Versión: 1.1.0.
 ## DAST
 
 La API que usa la app se prueba dinámicamente con OWASP ZAP después de cada despliegue del backend (job `zap-dast` del repositorio `backend`). El APK no tiene una prueba dinámica automática propia; la verificación en teléfono está en las pruebas instrumentadas (`connectedDebugAndroidTest`).
+
+## Contraste de evidencia actual — 2026-12-03
+
+La tabla anterior conserva la valoración del 26 de noviembre; no representa una nueva certificación ni un porcentaje de cobertura de pruebas. Se contrastó con el cierre de auditoría y los siguientes límites:
+
+| Controles | Evidencia actual y alcance |
+|---|---|
+| S1–S5, C1, A1, A3, A4, N1–N3, P1–P4, K1, K5, V2–V3 | Código, pruebas del cliente y controles estáticos. El cierre local registra 414 JVM aprobadas; CI de SHA `95a1d68` registra 401 JVM y 23 instrumentadas. Son árboles y ejecuciones distintos. No prueban por sí solos el comportamiento del servidor. |
+| C2, K2–K4 | CI `47030928376`: secretos, SAST y dependencias aprobados, además de análisis estático e integridad. No equivale a inspección exhaustiva de todos los secretos posibles del APK ni a pentest. |
+| A2, V4 | Se comprueba el comportamiento del consumidor. Revocación efectiva de FCM y purga de datos en nube requieren evidencia del proveedor. No se atribuye esa verificación al test de la petición HTTP. |
+| R1 | Optimización de release configurada. La configuración no acredita por sí sola la resistencia del binario de Play actual. |
+| R2 | Detección local por indicadores de root y aviso; es evadible y sigue parcial. |
+| R3 | No se acreditó validación Play Integrity del lado servidor. Sigue sin puntuación adicional. |
+| R4 | La inspección previa verificó firma del APK instalado por Play y rechazo criptográfico de una copia alterada. Prueba integridad de firma de Android, no un detector propio de manipulación o depuración. Sigue sin puntuación adicional. |
+| V1 | La landing pertenece a otro repositorio/entorno. No se revalidó aquí su equivalencia con el aviso incluido en el candidato actual. |
+
+**Resultado:** se conserva **91,9 % como valoración histórica**; no se presenta como reevaluación completa del candidato actual. No hay fundamento para elevarlo con la sola firma de Play o con un mayor número de tests. Tampoco se ocultan los límites nuevos: antes de emitir un porcentaje actualizado hay que reevaluar los 31 controles con evidencia comparable, incluida la parte del servidor y la privacidad externa.
+
+La descripción de DAST de la sección anterior es una referencia al proceso backend documentado; en esta revisión móvil no se verificó una ejecución ZAP desplegada por cada despliegue.
