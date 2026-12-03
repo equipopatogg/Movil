@@ -7,6 +7,7 @@ import com.pactogg.app.feature.connected.data.ApiProductRepository
 import com.pactogg.app.feature.connected.domain.Profile
 import com.pactogg.app.feature.play.domain.AvatarIds
 import com.pactogg.app.feature.play.domain.TournamentSizes
+import com.pactogg.app.feature.play.domain.TeamSizes
 import com.pactogg.app.feature.play.domain.ReportReasons
 import com.pactogg.app.feature.play.domain.EvidenceReportReasons
 import com.pactogg.app.feature.play.domain.Commitment
@@ -29,6 +30,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.Response
 
 private val IdPattern = Regex("[a-f0-9]{24}")
+private val CodePattern = Regex("[A-Z0-9]{6}")
 private val Text = "text/plain".toMediaType()
 
 @Suppress("TooManyFunctions")
@@ -120,20 +122,29 @@ class ApiPlayRepository(private val api: PlayApi, private val sessions: SessionM
 
     override suspend fun createTournament(groupId: String, input: NewTournament): TournamentDetail {
         require(input.game.trim().length in 1..60 && input.maxGroups in TournamentSizes && input.entryPoints in 0..500)
+        val team = input.teamSize
+        require(team == null || (team in TeamSizes && input.players.distinct().size == team))
         val body = CreateTournamentRequest(input.game.trim(), maxGroups = input.maxGroups,
-            entryPoints = input.entryPoints, scheduledAt = input.scheduledAt)
+            entryPoints = input.entryPoints, scheduledAt = input.scheduledAt, teamSize = input.teamSize,
+            players = input.players.distinct().map { checkId(it) })
         return sessions.authorized { api.createTournament(it, checkId(groupId), body) }.checked(201).data.toDomain()
     }
 
-    override suspend fun tournament(id: String): TournamentDetail =
-        sessions.authorized(readOnly = true) { api.tournament(it, checkId(id)) }.checked(200).data.toDomain()
+    /** Por id o por código de 6 (vista previa para decidir la inscripción, F2-D67). */
+    override suspend fun tournament(id: String): TournamentDetail {
+        val value = if (id.matches(IdPattern)) id else id.uppercase()
+        require(value.matches(IdPattern) || value.matches(CodePattern))
+        return sessions.authorized(readOnly = true) { api.tournament(it, value) }.checked(200).data.toDomain()
+    }
 
-    override suspend fun joinTournament(codeOrId: String, groupId: String, idempotencyKey: String): TournamentDetail {
+    override suspend fun joinTournament(codeOrId: String, groupId: String, idempotencyKey: String,
+        players: List<String>): TournamentDetail {
         val value = codeOrId.trim()
         require(value.length in 4..40 && value.none(Char::isWhitespace))
         val code = value.takeUnless { it.matches(IdPattern) }
         return sessions.authorized {
-            api.joinTournament(it, idempotencyKey, value, JoinTournamentRequest(checkId(groupId), code))
+            api.joinTournament(it, idempotencyKey, value, JoinTournamentRequest(checkId(groupId), code,
+                players.distinct().map { checkId(it) }))
         }.checked(200).data.toDomain()
     }
 

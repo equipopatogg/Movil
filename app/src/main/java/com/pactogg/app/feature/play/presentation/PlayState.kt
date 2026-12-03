@@ -18,7 +18,12 @@ import com.pactogg.app.feature.play.domain.VoteSummary
 
 /** Formulario de "Nuevo torneo" (maqueta `torneo/nuevo`). */
 data class TournamentForm(val game: String = "", val maxGroups: String = "4", val entryPoints: String = "0",
-    val date: String = "")
+    val date: String = "", val teamSize: String = "")
+
+/** Equipo que juega por un grupo en un torneo (010-R5b): miembros del grupo y quiénes se eligieron. */
+data class TeamPicker(val groupId: String? = null,
+    val members: List<com.pactogg.app.feature.connected.domain.Member> = emptyList(),
+    val chosen: List<String> = emptyList())
 
 /** Estado de jurado, avisos, ranking, torneos y voz. Vive dentro de ConnectedState. */
 data class PlayState(
@@ -54,6 +59,9 @@ data class PlayState(
     val form: TournamentForm = TournamentForm(),
     val joinCode: String = "",
     val joinKey: String? = null,
+    val joinPreview: TournamentDetail? = null,
+    val joinGroupId: String? = null,
+    val team: TeamPicker = TeamPicker(),
     val scoreFirst: String = "",
     val scoreSecond: String = "",
     val autoFirst: Boolean = false,
