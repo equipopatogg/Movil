@@ -21,7 +21,7 @@ private class WireError(val code: String = "", val details: JsonElement? = null,
 
 private val ErrorJson = Json { ignoreUnknownKeys = true }
 
-/** No raw body, URL, token or cause. Only bounded evidence conflicts may carry public display text. */
+/** No raw body, URL, token or cause. Only bounded evidence and team conflicts may carry public display text. */
 class ApiFailure(val status: Int, val code: String, val requestId: String? = null,
     val displayMessage: String? = null, val retryAtMillis: Long? = null) : Exception(code)
 
@@ -42,7 +42,7 @@ fun Response<*>.failure(): ApiFailure {
     val safe = parsed?.code?.takeIf { it.matches(Regex("[A-Z_]{1,64}")) } ?: "HTTP_ERROR"
     val requestId = parsed?.requestId?.takeIf { it.matches(Regex("[A-Za-z0-9_-]{1,64}")) }
     val display = parsed?.message?.takeIf {
-        code() == 409 && raw().request.url.encodedPath.endsWith("/evidence") &&
+        code() == 409 && (raw().request.url.encodedPath.endsWith("/evidence") || safe == "PLAYER_IN_OTHER_GROUP") &&
             it.length in 1..240 && it.none(Char::isISOControl) &&
             !Regex("(?i)(bearer|token|password|secret|https?://|[A-Za-z0-9_-]{40,})").containsMatchIn(it)
     }

@@ -184,10 +184,13 @@ data class CreateTournamentRequest(
     @SerialName("max_groups") val maxGroups: Int,
     @SerialName("entry_points") val entryPoints: Int,
     @SerialName("scheduled_at") val scheduledAt: String,
+    @SerialName("team_size") val teamSize: Int? = null,
+    val players: List<String> = emptyList(),
 )
 
 @Serializable
-data class JoinTournamentRequest(@SerialName("group_id") val groupId: String, val code: String? = null)
+data class JoinTournamentRequest(@SerialName("group_id") val groupId: String, val code: String? = null,
+    val players: List<String> = emptyList())
 
 @Serializable
 data class DisputeRequest(val reason: String)
@@ -225,6 +228,8 @@ data class TournamentGroupDto(
     @SerialName("group_id") val groupId: String,
     val name: String = "",
     @SerialName("is_organizer") val isOrganizer: Boolean = false,
+    @SerialName("player_count") val playerCount: Int = 0,
+    val playing: Boolean = false,
 )
 
 @Serializable
@@ -235,6 +240,7 @@ data class TournamentDetailDto(
     val game: String,
     val format: String = "",
     @SerialName("max_groups") val maxGroups: Int = 0,
+    @SerialName("team_size") val teamSize: Int? = null,
     @SerialName("entry_points") val entryPoints: Int = 0,
     @SerialName("prize_pool") val prizePool: Int = 0,
     @SerialName("scheduled_at") val scheduledAt: String = "",
@@ -247,8 +253,9 @@ data class TournamentDetailDto(
     val bracket: BracketDto = BracketDto(),
 ) {
     fun toDomain() = TournamentDetail(id, groupId, organizerId, game, format, maxGroups, entryPoints, prizePool,
-        scheduledAt, participants, groups.orEmpty().map { TournamentGroup(it.groupId, it.name, it.isOrganizer) },
-        status, winner, code, cancelReason, bracket.rounds, bracket.matches.map { it.toDomain() })
+        scheduledAt, participants,
+        groups.orEmpty().map { TournamentGroup(it.groupId, it.name, it.isOrganizer, it.playerCount, it.playing) },
+        status, winner, code, cancelReason, bracket.rounds, bracket.matches.map { it.toDomain() }, teamSize)
 }
 
 @Serializable

@@ -72,6 +72,8 @@ private val ApiMessages = mapOf(
     "TOURNAMENT_NOT_OPEN" to "El torneo ya no acepta inscripciones.",
     "TOURNAMENT_FULL" to "El torneo ya está lleno.",
     "ALREADY_IN_TOURNAMENT" to "Tu grupo ya está inscrito en este torneo.",
+    "PLAYER_IN_OTHER_GROUP" to "Alguien de tu equipo ya juega en este torneo con otro grupo. Una persona solo puede " +
+        "estar en un equipo por torneo: cambia a esa persona.",
     "NOT_IN_TOURNAMENT" to "Tu grupo no está inscrito en este torneo.",
     "NOT_TOURNAMENT_ORGANIZER" to "Solo el organizador puede hacer esto.",
     "NOT_TOURNAMENT_MEMBER" to "No perteneces a ningún grupo de este torneo.",

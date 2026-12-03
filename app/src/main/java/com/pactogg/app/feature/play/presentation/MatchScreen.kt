@@ -181,7 +181,12 @@ private fun OrganizerResolve(state: ConnectedState, model: ConnectedViewModel, t
 /** Grupo con el que juegas esta partida: el elegido si está en ella; si no, cualquiera de tus grupos que juegue. */
 internal fun matchSide(state: ConnectedState, match: PlayMatch): String? {
     val players = listOfNotNull(match.p1, match.p2)
+    val groups = state.play.tournament?.groups.orEmpty()
     val selected = state.group?.id
-    if (selected != null && selected in players) return selected
-    return state.social.groups.items.map { it.id }.firstOrNull { it in players }
+    return when {
+        // 010-R5b: con equipos, juegas solo por el grupo donde te eligieron.
+        groups.any { it.playerCount > 0 } -> groups.firstOrNull { it.playing && it.groupId in players }?.groupId
+        selected != null && selected in players -> selected
+        else -> state.social.groups.items.map { it.id }.firstOrNull { it in players }
+    }
 }

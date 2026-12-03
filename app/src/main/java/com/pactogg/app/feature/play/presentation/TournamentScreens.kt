@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -42,6 +43,7 @@ import com.pactogg.app.feature.connected.presentation.back
 import com.pactogg.app.feature.connected.presentation.chooseGroupThen
 import com.pactogg.app.feature.play.domain.PlayMatch
 import com.pactogg.app.feature.play.domain.TournamentDetail
+import com.pactogg.app.feature.play.domain.TeamSizes
 import com.pactogg.app.feature.play.domain.TournamentSizes
 import com.pactogg.app.ui.theme.PactoCyan
 import com.pactogg.app.ui.theme.PactoOrange
@@ -58,25 +60,25 @@ internal fun TournamentNewScreen(state: ConnectedState, model: ConnectedViewMode
             MakeButton("Ir a grupos", enabled = !state.busy) { model.chooseGroupThen(ConnectedRoute.TOURNAMENT_NEW) }
             return@MakePage
         }
+        JoinTournamentCard(state, model)
         Kicker("Tu grupo · ${group.name}", PactoCyan)
-        MakeCard {
-            Text("Unirme con código", style = MaterialTheme.typography.titleMedium)
-            Text("Pídele el código al organizador. Se cobra la inscripción en puntos de tu grupo.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            MakeField("Código del torneo", play.joinCode, { model.tournamentCode(it) })
-            MakeButton("Inscribir a mi grupo", ButtonKind.Secondary, enabled = !state.busy) { model.joinTournament() }
-        }
         MakeCard(accent = PactoOrange) {
             Text("Organizar un torneo", style = MaterialTheme.typography.titleMedium)
             if (group.role != "admin") {
                 Text("Solo el administrador del grupo puede organizar torneos.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
+                LaunchedEffect(group.id) { model.loadTeam(group.id) }
                 TournamentFormFields(play.form) { model.tournamentForm(it) }
+                val size = play.form.teamSize.toIntOrNull()?.takeIf { it in TeamSizes }
+                if (play.team.groupId == group.id) {
+                    TeamChecklist(play.team, size, !state.busy) { model.togglePlayer(it, size) }
+                }
                 MakeButton("Crear torneo", enabled = !state.busy) { model.createTournament() }
             }
         }
-        SafetyNote("El grupo que organiza también juega. Los puntos son virtuales y solo valen dentro de PactoGG.")
+        SafetyNote("El grupo que organiza también juega. Si no te eliges en el equipo, puedes arbitrar sus partidas. " +
+            "Los puntos son virtuales y solo valen dentro de PactoGG.")
     }
 }
 
@@ -86,6 +88,9 @@ private fun TournamentFormFields(form: TournamentForm, onChange: (TournamentForm
     Kicker("Formato: eliminación directa")
     Kicker("Grupos en el cuadro")
     Segmented(TournamentSizes.map(Int::toString), form.maxGroups) { onChange(form.copy(maxGroups = it)) }
+    MakeField("Jugadores por equipo (1 = uno contra uno)", form.teamSize, {
+        onChange(form.copy(teamSize = it.filter(Char::isDigit).take(2)))
+    }, number = true, hint = "Ej.: 1 para Mortal Kombat, 5 para Valorant")
     MakeField("Inscripción en puntos (0 a 500)", form.entryPoints, {
         onChange(form.copy(entryPoints = it.filter(Char::isDigit).take(3)))
     }, number = true)
@@ -129,6 +134,11 @@ private fun TournamentGroups(tournament: TournamentDetail) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(group.name.ifBlank { "Grupo" }, style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f))
+                if (group.playerCount > 0) {
+                    Text("${group.playerCount} jug.", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (group.playing) Pill("Juegas", Tone.Cyan)
                 if (group.isOrganizer) Pill("Organiza", Tone.Orange)
                 if (group.groupId == tournament.winner) Pill("Campeón", Tone.Violet)
             }
@@ -164,6 +174,7 @@ private fun TournamentHeader(tournament: TournamentDetail, organizer: Boolean) {
             }
             Pill(statusLabel(tournament.status), statusTone(tournament.status))
         }
+        InfoRow("Jugadores por equipo", tournament.teamSize?.toString() ?: "Libre")
         InfoRow("Inscripción", "${tournament.entryPoints} pts por grupo")
         InfoRow("Bolsa", "${tournament.prizePool} pts")
         if (organizer && tournament.code != null) InfoRow("Código para invitar", tournament.code)
