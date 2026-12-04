@@ -1,7 +1,10 @@
 package com.pactogg.app.feature.assist.domain
 
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /** Idea de reto generada por IA. Se copia al borrador; la persona la edita y el backend la modera al crear. */
 data class AiIdea(val title: String, val condition: String)
@@ -24,8 +27,9 @@ object IdeaPrompt {
     const val MaxIdeas = 3
     private val AllowedGame = Regex("[\\p{L}\\p{N} :'&.+-]+")
     private val Money = Regex("(?i)(\\b(?:mxn|usd|eur(?:os?)?|pesos?|d[oó]lar(?:es)?|dinero|apuesta)\\b|[$€£¥])")
-    private val Fence = Regex("^```(?:json)?\\s*|\\s*```$")
     private val Lenient = Json { ignoreUnknownKeys = true; isLenient = true }
+    private val TitleKeys = listOf("titulo", "título", "title", "nombre")
+    private val ChallengeKeys = listOf("reto", "condicion", "condición", "condition", "descripcion", "descripción")
 
     /** Nombre de juego limpio o null si trae caracteres que podrían usarse para cambiar las instrucciones. */
     fun cleanGame(raw: String): String? {
@@ -42,11 +46,16 @@ object IdeaPrompt {
         [{"titulo":"máximo $MaxTitle caracteres","reto":"qué hay que conseguir, máximo $MaxCondition caracteres"}]
     """.trimIndent()
 
+    /**
+     * Acepta lo que el modelo suele devolver: el arreglo pedido, el arreglo dentro de un objeto ({"retos":[...]}),
+     * con texto o bloque ``` alrededor y llaves con o sin acento.
+     */
     fun parse(text: String): List<AiIdea> {
-        val body = text.trim().replace(Fence, "")
-        val rows = runCatching { Lenient.decodeFromString<List<Row>>(body) }.getOrElse { return emptyList() }
+        val rows = candidates(text).firstNotNullOfOrNull { body ->
+            runCatching { Lenient.parseToJsonElement(body) }.getOrNull()?.let(::rowsOf)?.takeIf { it.isNotEmpty() }
+        }.orEmpty()
         return rows.asSequence()
-            .map { AiIdea(it.titulo.trim().take(MaxTitle), it.reto.trim()) }
+            .map { AiIdea(it.first.trim().take(MaxTitle), shorten(it.second.trim())) }
             .filter { it.title.isNotEmpty() && it.condition.length in 1..MaxCondition }
             .filterNot { Money.containsMatchIn(it.title) || Money.containsMatchIn(it.condition) }
             .distinctBy { it.condition.lowercase() }
@@ -54,6 +63,33 @@ object IdeaPrompt {
             .toList()
     }
 
-    @Serializable
-    private data class Row(val titulo: String = "", val reto: String = "")
+    /** Un reto largo se recorta en la última palabra completa en lugar de descartarlo. */
+    private fun shorten(text: String): String =
+        if (text.length <= MaxCondition) text
+        else text.take(MaxCondition - 1).substringBeforeLast(' ').trimEnd(',', ';', ' ') + "…"
+
+    private fun candidates(text: String): List<String> {
+        val start = text.indexOf('[')
+        val end = text.lastIndexOf(']')
+        val objectStart = text.indexOf('{')
+        val objectEnd = text.lastIndexOf('}')
+        return listOfNotNull(
+            text.trim(),
+            if (start in 0 until end) text.substring(start, end + 1) else null,
+            if (objectStart in 0 until objectEnd) text.substring(objectStart, objectEnd + 1) else null,
+        )
+    }
+
+    private fun rowsOf(element: JsonElement): List<Pair<String, String>> = when (element) {
+        is JsonArray -> element.mapNotNull { (it as? JsonObject)?.let(::rowOf) }
+        is JsonObject -> rowOf(element)?.let(::listOf)
+            ?: element.values.firstNotNullOfOrNull { value -> (value as? JsonArray)?.let(::rowsOf) }.orEmpty()
+        else -> emptyList()
+    }
+
+    private fun rowOf(item: JsonObject): Pair<String, String>? {
+        val title = TitleKeys.firstNotNullOfOrNull { (item[it] as? JsonPrimitive)?.content }
+        val challenge = ChallengeKeys.firstNotNullOfOrNull { (item[it] as? JsonPrimitive)?.content }
+        return if (title != null && challenge != null) title to challenge else null
+    }
 }

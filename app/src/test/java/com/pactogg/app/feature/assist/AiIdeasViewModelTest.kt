@@ -97,6 +97,7 @@ class AiIdeasViewModelTest {
         assertFalse(model.state.value.loading)
         assertTrue(model.state.value.ideas.isEmpty())
         assertEquals(AiIdeasViewModel.Unavailable, model.state.value.error)
+        assertEquals("sin servicio", model.state.value.detail)
     }
 
     @Test fun PL_14_sessionLimitProtectsTheFreeQuota() = runTest(dispatcher) {
