@@ -30,12 +30,14 @@ class FirebaseIdeaGenerator @Inject constructor(
     override suspend fun ideas(game: String): List<AiIdea> {
         if (FirebaseApp.getApps(context).isEmpty()) throw AssistUnavailable("Firebase no configurado")
         val text = geminiResponse {
-            withTimeoutOrNull(TimeoutMillis) {
+            // Gemini 3 "piensa" antes de contestar: con 20 s a veces se cortaba y quedaba la respuesta vacía.
+            val response = withTimeoutOrNull(TimeoutMillis) {
                 Firebase.ai(backend = GenerativeBackend.googleAI())
                     .generativeModel(BuildConfig.GEMINI_MODEL, generationConfig = jsonIdeas)
                     .generateContent(IdeaPrompt.build(game))
-                    .text
-            }
+            } ?: throw AssistUnavailable("Gemini tardó más de ${TimeoutMillis / 1000} s en responder")
+            response.text ?: throw AssistUnavailable("Gemini no devolvió texto (fin: " +
+                "${response.candidates.firstOrNull()?.finishReason}, bloqueo: ${response.promptFeedback?.blockReason})")
         }
         return IdeaPrompt.parse(text.orEmpty()).ifEmpty {
             // Lo que contestó el modelo (solo texto sobre el juego) para ver en pantalla y en Logcat por qué no sirvió.
@@ -46,7 +48,7 @@ class FirebaseIdeaGenerator @Inject constructor(
     }
 
     internal companion object {
-        private const val TimeoutMillis = 20_000L
+        private const val TimeoutMillis = 60_000L
         private const val SampleChars = 160
         private const val LogTag = "PactoGG-IA"
 
