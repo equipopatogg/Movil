@@ -55,13 +55,18 @@ object IdeaPrompt {
             runCatching { Lenient.parseToJsonElement(body) }.getOrNull()?.let(::rowsOf)?.takeIf { it.isNotEmpty() }
         }.orEmpty()
         return rows.asSequence()
-            .map { AiIdea(it.first.trim().take(MaxTitle), it.second.trim()) }
+            .map { AiIdea(it.first.trim().take(MaxTitle), shorten(it.second.trim())) }
             .filter { it.title.isNotEmpty() && it.condition.length in 1..MaxCondition }
             .filterNot { Money.containsMatchIn(it.title) || Money.containsMatchIn(it.condition) }
             .distinctBy { it.condition.lowercase() }
             .take(MaxIdeas)
             .toList()
     }
+
+    /** Un reto largo se recorta en la última palabra completa en lugar de descartarlo. */
+    private fun shorten(text: String): String =
+        if (text.length <= MaxCondition) text
+        else text.take(MaxCondition - 1).substringBeforeLast(' ').trimEnd(',', ';', ' ') + "…"
 
     private fun candidates(text: String): List<String> {
         val start = text.indexOf('[')

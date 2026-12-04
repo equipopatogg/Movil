@@ -36,17 +36,19 @@ class IdeaPromptTest {
         assertEquals("Gana una carrera saliendo en último lugar", ideas[1].condition)
     }
 
-    @Test fun PL_14_dropsMoneyEmptyDuplicatedOversizedAndExtraIdeas() {
+    @Test fun PL_14_dropsMoneyEmptyDuplicatedAndExtraIdeasAndShortensLongOnes() {
         val ideas = IdeaPrompt.parse("""[
             {"titulo":"Apuesta","reto":"El que pierda paga 100 pesos"},
             {"titulo":"","reto":"Sin título"},
-            {"titulo":"Largo","reto":"${"x".repeat(IdeaPrompt.MaxCondition + 1)}"},
+            {"titulo":"Largo","reto":"${"gana ".repeat(70)}"},
             {"titulo":"Uno","reto":"Gana 3 partidas"},
             {"titulo":"Uno bis","reto":"gana 3 partidas"},
             {"titulo":"Dos","reto":"Haz 10 kills"},
             {"titulo":"Tres","reto":"Gana sin escudo"},
             {"titulo":"Cuatro","reto":"Gana sin armas"}]""")
-        assertEquals(listOf("Gana 3 partidas", "Haz 10 kills", "Gana sin escudo"), ideas.map { it.condition })
+        assertEquals(listOf("Largo", "Uno", "Dos"), ideas.map { it.title })
+        assertTrue(ideas.first().condition.length <= IdeaPrompt.MaxCondition)
+        assertTrue(ideas.first().condition.endsWith("gana…"))
         assertTrue(IdeaPrompt.parse("no es JSON").isEmpty())
         assertTrue(IdeaPrompt.parse("{\"titulo\":\"objeto\"}").isEmpty())
     }
