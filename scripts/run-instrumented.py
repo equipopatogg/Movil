@@ -59,7 +59,12 @@ def isolate_emulator(call, pause=time.sleep, attempts=45):
         raise ValueError("Use a fresh emulator without an existing app installation")
     call("shell", "cmd", "connectivity", "airplane-mode", "enable")
     for radio in ("wifi", "data"):
-        call("shell", "svc", radio, "disable")
+        # La imagen google_atd puede no tener telefonía: "svc data" responde error. No es fatal, porque lo que
+        # garantiza el aislamiento es la comprobación de abajo (modo avión y sin direcciones de red).
+        try:
+            call("shell", "svc", radio, "disable")
+        except subprocess.CalledProcessError:
+            pass
     # Recién arrancado, Android tarda unos segundos en bajar las interfaces tras el modo avión: se espera hasta
     # 45 s en lugar de fallar al primer intento (antes pasaba o fallaba según la velocidad del runner).
     for _ in range(attempts):

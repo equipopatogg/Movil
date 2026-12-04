@@ -52,5 +52,16 @@ class IsolationTest(unittest.TestCase):
         self.assertEqual(3, sum(1 for call in calls if call[-1] == 'global'))
 
 
+    def test_missing_telephony_is_not_fatal(self):
+        import subprocess
+
+        def fake(*args):
+            if args[1:3] == ('svc', 'data'):
+                raise subprocess.CalledProcessError(1, list(args))
+            return {'ro.kernel.qemu': '1', 'sys.boot_completed': '1', 'airplane_mode_on': '1'}.get(args[-1], '')
+
+        isolate(fake, pause=lambda _: None, attempts=2)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
