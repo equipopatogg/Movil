@@ -107,6 +107,10 @@ private fun AiIdeasCard(busy: Boolean, onUse: (String, String) -> Unit,
         MakeButton(if (assist.loading) "Pensando ideas…" else "Generar 3 ideas", ButtonKind.Secondary,
             enabled = !busy && !assist.loading, icon = R.drawable.ic_pacto_plus) { ai.generate() }
         assist.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        assist.detail?.let {
+            Text("Motivo: $it", style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         assist.ideas.forEach { idea ->
             Text(idea.title, style = MaterialTheme.typography.titleSmall)
             Text(idea.condition, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -19,6 +19,8 @@ data class AiIdeasState(
     val loading: Boolean = false,
     val error: String? = null,
     val used: Int = 0,
+    /** Motivo técnico corto cuando la IA falla (sin datos de la cuenta), para saber qué configurar. */
+    val detail: String? = null,
 )
 
 /** "Ideas con IA" de Explorar (PL-14). Máximo [MaxPerSession] consultas por sesión para cuidar la cuota gratis. */
@@ -41,7 +43,7 @@ class AiIdeasViewModel @Inject constructor(private val generator: ChallengeIdeaG
         if (next == mutable.value.game) return
         generation++
         request?.cancel()
-        mutable.update { it.copy(game = next, ideas = emptyList(), loading = false, error = null) }
+        mutable.update { it.copy(game = next, ideas = emptyList(), loading = false, error = null, detail = null) }
     }
 
     fun generate() {
@@ -52,7 +54,8 @@ class AiIdeasViewModel @Inject constructor(private val generator: ChallengeIdeaG
             game == null -> mutable.update { it.copy(error = InvalidGame) }
             current.used >= MaxPerSession -> mutable.update { it.copy(error = TooMany) }
             else -> {
-                mutable.update { it.copy(loading = true, error = null, ideas = emptyList(), used = it.used + 1) }
+                mutable.update { it.copy(loading = true, error = null, detail = null, ideas = emptyList(),
+                    used = it.used + 1) }
                 val ticket = generation
                 request = viewModelScope.launch {
                     val result = try {
@@ -63,7 +66,8 @@ class AiIdeasViewModel @Inject constructor(private val generator: ChallengeIdeaG
                     if (ticket != generation) return@launch
                     mutable.update {
                         it.copy(loading = false, ideas = result.getOrDefault(emptyList()),
-                            error = if (result.isFailure) Unavailable else null)
+                            error = if (result.isFailure) Unavailable else null,
+                            detail = result.exceptionOrNull()?.let(::reason))
                     }
                 }
             }
@@ -71,6 +75,13 @@ class AiIdeasViewModel @Inject constructor(private val generator: ChallengeIdeaG
     }
 
     companion object {
+        /** Motivo y causa del SDK (p. ej. "API no habilitada" o "API key not valid"), recortado. */
+        internal fun reason(error: Throwable): String {
+            val cause = error.cause?.let { "${it::class.simpleName}: ${it.message.orEmpty()}" }
+            return listOfNotNull(error.message, cause).joinToString(" · ").take(MaxReason)
+        }
+
+        private const val MaxReason = 220
         const val MaxPerSession = 5
         const val InvalidGame = "Escribe solo el nombre del juego (letras y números)."
         const val TooMany = "Ya pediste varias ideas. Usa una o vuelve más tarde."
