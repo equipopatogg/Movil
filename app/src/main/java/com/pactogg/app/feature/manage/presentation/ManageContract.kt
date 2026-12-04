@@ -51,6 +51,7 @@ internal fun ContractSection(state: ConnectedState, ui: ManageState, manage: Man
         AdminCancelCard(contract, ui, manage)
     }
     state.evidenceItems.forEach { EvidenceCard(contract, it, ui, manage) }
+    if (state.group?.role == "admin" && contract.status in Closed) AdminDeleteCard(contract, ui, manage)
     if (contract.status in Closed) {
         MakeCard {
             Kicker("Repetir reto", PactoCyan)
@@ -99,6 +100,20 @@ private fun AdminCancelCard(contract: Challenge, ui: ManageState, manage: Manage
         MakeField("Motivo (5 a 140)", reason, { reason = it.take(140) })
         MakeButton("Cancelar y devolver fianzas", ButtonKind.Ghost, enabled = !ui.busy && ManageRules.reason(reason),
             icon = null) { cancel = true }
+    }
+}
+
+/** CON-10: el administrador quita del historial un reto terminado, aunque se haya cumplido. */
+@Composable
+private fun AdminDeleteCard(contract: Challenge, ui: ManageState, manage: ManageViewModel) {
+    var delete by rememberSaveable(contract.id) { mutableStateOf(false) }
+    if (delete) ConfirmWriteDialog(contract.id, "¿Eliminar este reto?",
+        "Desaparece del tablero, de la fama y de los tramposos. Los puntos y rachas no cambian. No se puede deshacer.",
+        "Eliminar", !ui.busy, { delete = false }) { manage.adminDelete(contract.id) }
+    MakeCard(accent = PactoOrange) {
+        Kicker("Eliminar como administrador", PactoOrange)
+        Text("El reto ya terminó. Puedes quitarlo del historial del grupo.", style = MaterialTheme.typography.bodySmall)
+        MakeButton("Eliminar reto", ButtonKind.Ghost, enabled = !ui.busy, icon = null) { delete = true }
     }
 }
 

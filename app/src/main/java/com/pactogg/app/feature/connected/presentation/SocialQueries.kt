@@ -3,6 +3,7 @@ package com.pactogg.app.feature.connected.presentation
 import com.pactogg.app.feature.connected.domain.BoardFilter
 import com.pactogg.app.feature.connected.domain.Challenge
 import com.pactogg.app.feature.connected.domain.Group
+import com.pactogg.app.feature.connected.domain.InputRules
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -48,7 +49,8 @@ internal fun ConnectedViewModel.applyGroup(group: Group) {
         evidence = null, evidenceItems = emptyList(), evidenceLoaded = false, evidenceUnavailable = false,
         evidenceBlockedId = null, selectedPhoto = null, link = "",
         draft = com.pactogg.app.feature.connected.domain.ChallengeDraft(game = idea?.first.orEmpty(),
-            condition = idea?.second.orEmpty()), reviewing = false,
+            condition = idea?.second.orEmpty(),
+            deadline = InputRules.localDeadline(it.deadlineLocal.trim()).orEmpty()), reviewing = false,
         social = it.social.copy(selectedRival = null, members = ListState(), contracts = ListState(),
             profile = null, pendingAction = null)) }
 }

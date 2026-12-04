@@ -194,6 +194,11 @@ class ApiManageRepository(private val api: ManageApi, private val sessions: Sess
         write { api.adminCancelContract(it, id(contractId), buildJsonObject { put("reason", reason.trim()) }) }
     }
 
+    /** CON-10: un administrador quita del historial un reto terminado; no mueve puntos. */
+    suspend fun deleteContract(contractId: String) {
+        sessions.authorized { api.deleteContract(it, id(contractId)) }.noContent()
+    }
+
     // ------------------------------------------------------------ Evidencias
 
     suspend fun replaceEvidenceLink(contractId: String, evidenceId: String, url: String) {

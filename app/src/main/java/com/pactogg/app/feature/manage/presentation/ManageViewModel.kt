@@ -203,6 +203,11 @@ class ManageViewModel @Inject constructor(
         mutable.update { it.copy(closed = true) }
     }
 
+    fun adminDelete(contractId: String) = perform("Reto eliminado del historial.") {
+        repo.deleteContract(contractId)
+        mutable.update { it.copy(closed = true) }
+    }
+
     fun repeatContract(groupId: String, edit: ContractEdit, deadlineIso: String) =
         perform("Reto publicado otra vez en el tablero.") { repo.repeatContract(groupId, edit, deadlineIso) }
 

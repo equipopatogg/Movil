@@ -65,6 +65,7 @@ class ManageSecurityTest {
         Op("editar reto") { updateContract(it, 7, edit) },
         Op("cancelar reto") { cancelContract(it, 7) },
         Op("cancelar como admin") { adminCancelContract(it, "Se rompieron las reglas") },
+        Op("eliminar reto") { deleteContract(it) },
         Op("reemplazar enlace") { replaceEvidenceLink(ContractId, it, "https://youtu.be/abc") },
         Op("reemplazar foto") { replaceEvidencePhoto(ContractId, it, byteArrayOf(1, 2), "image/jpeg") },
         Op("borrar evidencia") { deleteEvidence(it) },
