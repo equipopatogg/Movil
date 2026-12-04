@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,7 +50,7 @@ def write_junit(cases):
     ET.ElementTree(root).write(OUT / "TEST-AndroidOffline.xml", encoding="utf-8", xml_declaration=True)
 
 
-def isolate_emulator(call):
+def isolate_emulator(call, pause=time.sleep, attempts=45):
     if call("shell", "getprop", "ro.kernel.qemu").strip() != "1":
         raise ValueError("Offline automation requires an isolated emulator")
     if call("shell", "getprop", "sys.boot_completed").strip() != "1":
@@ -59,10 +60,17 @@ def isolate_emulator(call):
     call("shell", "cmd", "connectivity", "airplane-mode", "enable")
     for radio in ("wifi", "data"):
         call("shell", "svc", radio, "disable")
-    if call("shell", "settings", "get", "global", "airplane_mode_on").strip() != "1":
+    # Recién arrancado, Android tarda unos segundos en bajar las interfaces tras el modo avión: se espera hasta
+    # 45 s en lugar de fallar al primer intento (antes pasaba o fallaba según la velocidad del runner).
+    for _ in range(attempts):
+        airplane = call("shell", "settings", "get", "global", "airplane_mode_on").strip() == "1"
+        online = call("shell", "ip", "-o", "addr", "show", "up", "scope", "global").strip()
+        if airplane and not online:
+            return
+        pause(1)
+    if not airplane:
         raise ValueError("Airplane mode not confirmed")
-    if call("shell", "ip", "-o", "addr", "show", "up", "scope", "global").strip():
-        raise ValueError("Emulator still has an active network address")
+    raise ValueError("Emulator still has an active network address")
 
 
 def main():
@@ -100,8 +108,12 @@ def main():
         crashed = "INSTRUMENTATION_FAILED" in output or "Process crashed" in output
         completed = final_codes == ["-1"]
         environment["state"] = "PASS" if not failed and not crashed and completed else "FAIL"
-    except (OSError, ValueError, subprocess.SubprocessError):
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
         environment["reason"] = "Device, install or instrumentation environment failed; no fabricated successful cases"
+        # Solo el tipo y el mensaje del entorno (sin cuentas ni secretos) para poder diagnosticar en CI.
+        detail = error.cmd[3:] if isinstance(error, subprocess.CalledProcessError) else str(error)
+        environment["detail"] = f"{type(error).__name__}: {detail}"[:300]
+        print(json.dumps({"detail": environment["detail"]}), file=sys.stderr)
     write_junit(cases)
     (OUT / "run.json").write_text(json.dumps(environment, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"state": environment["state"], "tests": len(cases),

@@ -18,9 +18,9 @@ class IsolationTest(unittest.TestCase):
 
         if changed:
             with self.assertRaises(ValueError):
-                isolate(fake)
+                isolate(fake, pause=lambda _: None, attempts=3)
         else:
-            isolate(fake)
+            isolate(fake, pause=lambda _: None, attempts=3)
         return calls
 
     def test_physical_or_occupied_device_untouched(self):
@@ -36,6 +36,20 @@ class IsolationTest(unittest.TestCase):
         self.assertIn(('shell', 'svc', 'wifi', 'disable'), calls[:-1])
         self.assertIn(('shell', 'svc', 'data', 'disable'), calls[:-1])
         self.assertEqual('global', calls[-1][-1])
+
+
+    def test_waits_until_airplane_mode_drops_the_network(self):
+        calls = []
+        addresses = iter(['2: wlan0 inet 10.0.0.2/24', '2: wlan0 inet 10.0.0.2/24', ''])
+
+        def fake(*args):
+            calls.append(args)
+            if args[-1] == 'global':
+                return next(addresses)
+            return {'ro.kernel.qemu': '1', 'sys.boot_completed': '1', 'airplane_mode_on': '1'}.get(args[-1], '')
+
+        isolate(fake, pause=lambda _: None, attempts=5)
+        self.assertEqual(3, sum(1 for call in calls if call[-1] == 'global'))
 
 
 if __name__ == '__main__':
