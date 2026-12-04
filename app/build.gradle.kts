@@ -36,7 +36,7 @@ val googleWebClientId = providers.gradleProperty("pactogg.googleWebClientId")
 require(googleWebClientId.isEmpty() || googleWebClientId.matches(
     Regex("[A-Za-z0-9._-]+\\.apps\\.googleusercontent\\.com"))) { "Client ID web de Google inválido." }
 // PL-14: modelo de Gemini Developer API (Firebase AI Logic) que no requiere facturación.
-val geminiModel = providers.gradleProperty("pactogg.geminiModel").orElse("gemini-3.8-flash").get()
+val geminiModel = providers.gradleProperty("pactogg.geminiModel").orElse("gemini-3.5-flash-lite").get()
 require(geminiModel.matches(Regex("gemini-[a-z0-9.-]{1,40}"))) { "Modelo de Gemini inválido." }
 require(privacyVersion.matches(Regex("[A-Za-z0-9_.-]{1,32}"))) { "Versión de privacidad inválida." }
 require(apiBaseUrl.isEmpty() || URI(apiBaseUrl).let {
