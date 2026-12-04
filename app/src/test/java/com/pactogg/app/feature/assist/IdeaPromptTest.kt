@@ -36,7 +36,7 @@ class IdeaPromptTest {
         assertEquals("Gana una carrera saliendo en último lugar", ideas[1].condition)
     }
 
-    @Test fun PL_14_dropsMoneyEmptyDuplicatedAndExtraIdeasAndShortensLongOnes() {
+    @Test fun PL_14_dropsMoneyEmptyDuplicatedOversizedAndExtraIdeas() {
         val ideas = IdeaPrompt.parse("""[
             {"titulo":"Apuesta","reto":"El que pierda paga 100 pesos"},
             {"titulo":"","reto":"Sin título"},
