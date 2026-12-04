@@ -14,7 +14,7 @@ Fecha: 2026-11-26. Estado: **PROPUESTA, IMPLEMENTADA EN `feat/ml-ia-en-app`; pen
 - RF4: La respuesta se lee como JSON; se descartan ideas vacías, repetidas, de más de 60/280 caracteres o que mencionen dinero o apuestas; máximo 3.
 - RF5: Máximo 5 consultas por sesión de la pantalla, para cuidar la cuota gratuita.
 - RF6: Sin `google-services.json`, sin Firebase AI Logic activado, sin red o con error del modelo, se muestra "La IA no está disponible ahora. Usa las ideas de abajo." y Explorar sigue funcionando con el catálogo local.
-- RF7: No hay llaves en el código. El modelo se configura con `pactogg.geminiModel` (por defecto `gemini-3.8-flash`, sin facturación).
+- RF7: No hay llaves en el código. El modelo se configura con `pactogg.geminiModel` (por defecto `gemini-3.5-flash-lite`, el más rápido para respuestas cortas, sin facturación).
 
 ## Criterios
 | ID | Resultado | Prueba |
