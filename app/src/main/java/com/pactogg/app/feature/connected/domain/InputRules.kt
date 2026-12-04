@@ -18,6 +18,22 @@ object InputRules {
             draft.reward.trim().length in 3..80 && !MoneyPattern.containsMatchIn(draft.reward) &&
             draft.bond in group.bonds && (deadlineMillis(draft.deadline) ?: 0) > now
 
+    /** Qué le falta al reto, en palabras para la persona; null si está listo (mismas reglas que [challenge]). */
+    fun challengeProblem(group: Group, draft: ChallengeDraft, now: Long): String? {
+        val reward = draft.reward.trim()
+        val deadline = deadlineMillis(draft.deadline)
+        return when {
+            draft.game.trim().length !in 1..60 -> "Escribe el videojuego (máximo 60 caracteres)."
+            draft.condition.trim().length !in 1..280 -> "Escribe qué hay que conseguir (máximo 280 caracteres)."
+            reward.length !in 3..80 -> "Escribe la recompensa o pacto de honor (de 3 a 80 caracteres)."
+            MoneyPattern.containsMatchIn(draft.reward) -> "La recompensa no puede ser dinero: usa un acuerdo."
+            draft.bond !in group.bonds -> "Elige la fianza en puntos virtuales."
+            deadline == null -> "Elige la fecha límite en el calendario."
+            deadline <= now -> "La fecha límite ya pasó: elige una fecha futura."
+            else -> null
+        }
+    }
+
     fun deadlineMillis(value: String): Long? {
         val parser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply {
             isLenient = false

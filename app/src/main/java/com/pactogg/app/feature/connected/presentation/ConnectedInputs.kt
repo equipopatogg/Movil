@@ -35,10 +35,16 @@ fun ConnectedViewModel.tournament(value: Tournament?) {
 
 
 fun ConnectedViewModel.review() {
+    if (mutable.value.busy) return
+    // La fecha que se ve en pantalla manda: al cambiar de grupo o usar una idea el borrador podía quedarse sin ella.
+    if (mutable.value.deadlineLocal.isNotBlank()) mutable.update {
+        it.copy(draft = it.draft.copy(deadline = InputRules.localDeadline(it.deadlineLocal.trim()).orEmpty()))
+    }
     val current = mutable.value
-    if (current.busy) return
-    if (current.group == null || !InputRules.challenge(current.group, current.draft, System.currentTimeMillis())) {
-        mutable.update { it.copy(error = "Completa el reto, una fecha futura válida y una fianza del grupo.") }
+    val problem = if (current.group == null) "Elige un grupo primero."
+        else InputRules.challengeProblem(current.group, current.draft, System.currentTimeMillis())
+    if (problem != null) {
+        mutable.update { it.copy(error = problem) }
     } else if (current.draft.targetId == null && !current.draft.openToGroup) {
         // Antes, sin elegir rival el reto salía para todo el grupo sin que la persona lo notara.
         mutable.update { it.copy(error = "Elige a tu rival o marca \"Abrir a todo el grupo\".") }
