@@ -1,5 +1,6 @@
 package com.pactogg.app.feature.assist
 
+import com.pactogg.app.feature.assist.domain.AiIdea
 import com.pactogg.app.feature.assist.domain.IdeaPrompt
 import com.pactogg.app.testing.SecurityChecks
 import org.junit.Assert.assertEquals
@@ -48,5 +49,10 @@ class IdeaPromptTest {
         assertEquals(listOf("Gana 3 partidas", "Haz 10 kills", "Gana sin escudo"), ideas.map { it.condition })
         assertTrue(IdeaPrompt.parse("no es JSON").isEmpty())
         assertTrue(IdeaPrompt.parse("{\"titulo\":\"objeto\"}").isEmpty())
+    }
+
+    @Test fun PL_14_readsTheShapesGeminiActuallySends() {
+        val wrapped = IdeaPrompt.parse("""Aquí tienes: {"retos":[{"título":"Tanque firme","reto":"Gana 3 partidas como tanque"}]}""")
+        assertEquals(listOf(AiIdea("Tanque firme", "Gana 3 partidas como tanque")), wrapped)
     }
 }

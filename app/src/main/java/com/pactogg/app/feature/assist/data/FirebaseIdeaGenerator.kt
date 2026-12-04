@@ -6,6 +6,8 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.FirebaseAIException
 import com.google.firebase.ai.type.GenerativeBackend
+import com.google.firebase.ai.type.Schema
+import com.google.firebase.ai.type.generationConfig
 import com.pactogg.app.BuildConfig
 import com.pactogg.app.feature.assist.domain.AiIdea
 import com.pactogg.app.feature.assist.domain.AssistUnavailable
@@ -29,7 +31,7 @@ class FirebaseIdeaGenerator @Inject constructor(
         val text = geminiResponse {
             withTimeoutOrNull(TimeoutMillis) {
                 Firebase.ai(backend = GenerativeBackend.googleAI())
-                    .generativeModel(BuildConfig.GEMINI_MODEL)
+                    .generativeModel(BuildConfig.GEMINI_MODEL, generationConfig = jsonIdeas)
                     .generateContent(IdeaPrompt.build(game))
                     .text
             }
@@ -39,6 +41,14 @@ class FirebaseIdeaGenerator @Inject constructor(
 
     internal companion object {
         private const val TimeoutMillis = 20_000L
+
+        /** Pide JSON con esquema fijo: el modelo ya no puede envolverlo en texto ni cambiar las llaves. */
+        private val jsonIdeas = generationConfig {
+            responseMimeType = "application/json"
+            responseSchema = Schema.array(
+                Schema.obj(mapOf("titulo" to Schema.string(), "reto" to Schema.string())),
+            )
+        }
 
         internal suspend fun geminiResponse(call: suspend () -> String?): String? = try {
             call()
