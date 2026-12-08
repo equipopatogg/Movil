@@ -42,7 +42,8 @@ internal fun JsonObject.preferences() = PushPreferences(flag("retos"), flag("vot
     flag("compromisos"))
 
 internal fun JsonObject.groupInfo() = GroupSettingsInfo(text("name"), text("invite_code"),
-    (this["invite_active"] as? JsonPrimitive)?.booleanOrNull ?: true, child("settings").number("jurors"))
+    (this["invite_active"] as? JsonPrimitive)?.booleanOrNull ?: true, child("settings").number("jurors"),
+    text("owner_id"))
 
 internal fun JsonObject.movement() = PointsMovement(text("id"), text("type"), number("amount"),
     number("balance_after"), text("ref_type"), text("created_at"))

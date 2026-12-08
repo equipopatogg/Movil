@@ -52,6 +52,14 @@ interface ManageApi {
     suspend fun updateGroup(@Header(Auth) bearer: String, @Path("id") id: String,
         @Body body: JsonObject): Response<ManageEnvelope>
 
+    @GET("api/v1/groups/{id}")
+    suspend fun group(@Header(Auth) bearer: String, @Path("id") id: String): Response<ManageEnvelope>
+
+    /** MEM-07: el creador pasa el liderazgo; después puede salir. */
+    @POST("api/v1/groups/{id}/owner")
+    suspend fun transferOwner(@Header(Auth) bearer: String, @Path("id") id: String,
+        @Body body: JsonObject): Response<ManageEnvelope>
+
     @DELETE("api/v1/groups/{id}")
     suspend fun deleteGroup(@Header(Auth) bearer: String, @Path("id") id: String): Response<Unit>
 

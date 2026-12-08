@@ -3,6 +3,8 @@
 Versión semántica en `app/build.gradle.kts` (`appVersionName`); el `versionCode` lo pone CI. Cada versión publicada lleva una etiqueta `vX.Y.Z` en Git. Política completa en `docs/versiones.md`.
 
 ## Sin publicar
+- Grupos (MEM-07): el líder (quien creó el grupo) ya puede salir: "Salir del grupo" le pide a quién dejarle el liderazgo y sale en el mismo paso. En Miembros tiene "Pasar liderazgo" para dárselo a alguien sin salir.
+- Retos (CON-10): el administrador ve "Eliminar reto" en cualquier estado, también en votación o en curso; si sigue activo se cancela y la fianza regresa.
 - Tutorial (PL-15): onboarding tipo "coach mark" encima de la app. Oscurece Inicio, un círculo de luz se mueve de botón en botón y el texto explica para qué sirve cada uno; se avanza tocando la pantalla y "SALTAR" lo cierra.
 - Jurado: en la versión de Play (con R8) votar mostraba "Revisa los datos: están incompletos..." y el voto no se enviaba, porque R8 quitaba la clase de la respuesta del voto que la app nunca leía. Ahora la app lee la respuesta y el voto funciona también en la versión de Play.
 - Crear reto: "Revisar reto" dice exactamente qué falta (juego, condición, recompensa, fianza o fecha) y toma la fecha que se ve en pantalla. Antes, al usar una idea sin grupo o al cambiar de grupo, el borrador perdía la fecha aunque se siguiera viendo y salía el error genérico.

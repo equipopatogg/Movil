@@ -102,6 +102,11 @@ class ApiManageRepository(private val api: ManageApi, private val sessions: Sess
         Membership(it.text("role"), it.number("points_balance"))
     }
 
+    suspend fun groupInfo(groupId: String): GroupSettingsInfo = read { api.group(it, id(groupId)) }.obj().groupInfo()
+
+    suspend fun transferOwner(groupId: String, userId: String): GroupSettingsInfo =
+        write { api.transferOwner(it, id(groupId), buildJsonObject { put("user_id", id(userId)) }) }.obj().groupInfo()
+
     suspend fun leaveGroup(groupId: String) = sessions.authorized { api.leaveGroup(it, id(groupId)) }.noContent()
 
     suspend fun setRole(groupId: String, userId: String, role: String): MemberRow {
