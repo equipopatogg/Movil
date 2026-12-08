@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -29,7 +30,7 @@ import com.pactogg.app.core.offline.OfflineBanner
 import com.pactogg.app.feature.auth.presentation.AccessEvent
 import com.pactogg.app.feature.auth.presentation.AccessScreen
 import com.pactogg.app.feature.demo.presentation.DemoScreen
-import com.pactogg.app.feature.onboarding.TutorialScreen
+import com.pactogg.app.feature.onboarding.TutorialOverlay
 import com.pactogg.app.feature.onboarding.TutorialViewModel
 
 @Composable
@@ -52,10 +53,17 @@ private fun ConnectedBody(state: ConnectedState, model: ConnectedViewModel) {
         return
     }
     PushEffects(model)
-    // PL-15: tutorial la primera vez en este teléfono (y desde Perfil · Cómo usar PactoGG).
+    // PL-15: tutorial encima de la app la primera vez en este teléfono (y desde Perfil · Cómo usar PactoGG).
+    // Se abre sobre Inicio para señalar los botones reales.
     val tutorial: TutorialViewModel = viewModel()
     val showTutorial by tutorial.visible.collectAsStateWithLifecycle()
-    if (showTutorial) TutorialScreen(tutorial) else SignedIn(state, model)
+    LaunchedEffect(showTutorial) {
+        if (showTutorial && state.route != ConnectedRoute.HOME) model.navigate(ConnectedRoute.HOME)
+    }
+    Box(Modifier.fillMaxSize()) {
+        SignedIn(state, model)
+        if (showTutorial) TutorialOverlay(tutorial)
+    }
 }
 
 @Composable

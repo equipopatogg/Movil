@@ -1,5 +1,6 @@
 package com.pactogg.app.feature.play.data
 
+import com.pactogg.app.core.network.ApiFailure
 import com.pactogg.app.core.network.checked
 import com.pactogg.app.core.network.failure
 import com.pactogg.app.core.session.SessionManager
@@ -54,8 +55,11 @@ class ApiPlayRepository(private val api: PlayApi, private val sessions: SessionM
         idempotencyKey: String): VoteSummary {
         require(vote == "legit" || vote == "cheat")
         require(comment == null || comment.length <= 140)
-        sessions.authorized { api.castVote(it, idempotencyKey, checkId(contractId), CastVoteRequest(vote, comment)) }
-            .checked(200)
+        // Se lee la respuesta a propósito: si nadie usa CastVoteDto, R8 lo elimina en la versión de Play y
+        // Retrofit no puede preparar la llamada (IllegalArgumentException antes de enviar el voto).
+        val cast = sessions.authorized { api.castVote(it, idempotencyKey, checkId(contractId),
+            CastVoteRequest(vote, comment)) }.checked(200).data
+        if (cast.contractId != contractId) throw ApiFailure(0, "INVALID_RESPONSE")
         return voteSummary(contractId)
     }
 

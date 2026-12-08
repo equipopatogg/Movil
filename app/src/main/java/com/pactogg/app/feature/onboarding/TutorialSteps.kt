@@ -1,48 +1,51 @@
 package com.pactogg.app.feature.onboarding
 
-import androidx.annotation.DrawableRes
-import com.pactogg.app.R
+/**
+ * Un paso del tutorial: qué botón es, dónde está y para qué sirve. [target] es el botón real que se resalta;
+ * null para los pasos sin botón (bienvenida). Si el botón no está en pantalla se muestra [where] en texto.
+ */
+data class TutorialStep(val title: String, val where: String, val body: String, val target: TourTarget?)
 
-/** Un paso del tutorial: qué botón es, dónde está y para qué sirve. */
-data class TutorialStep(val title: String, val where: String, val body: String, @param:DrawableRes val icon: Int)
-
-/** PL-15: recorrido de primer uso. El orden sigue lo que hace una persona nueva: grupo, reto, evidencia, jurado. */
+/** PL-15: recorrido encima de la app. El orden va de arriba hacia abajo en Inicio y termina en la barra de abajo. */
 object TutorialSteps {
     const val MaxBody = 240
 
     val all = listOf(
         TutorialStep("Bienvenido a PactoGG", "Toda la app",
-            "Aquí retas a tus amigos en sus juegos, demuestras lo que hiciste y el grupo decide. " +
-                "Solo se usan puntos virtuales: nunca dinero real.", R.drawable.ic_pacto_shield),
-        TutorialStep("Grupos", "Barra de abajo · Grupos",
-            "Crea tu squad o únete con el código de invitación que te pase un amigo. " +
-                "Los retos y torneos siempre viven dentro de un grupo privado.", R.drawable.ic_pacto_users),
-        TutorialStep("Crear un reto", "Barra de abajo · Crear (o \"Nuevo pacto\" en Inicio)",
-            "Escribe el juego, qué hay que conseguir y la fecha límite. Luego elige a tu rival " +
-                "o ábrelo a todo el grupo, pon la recompensa y la fianza en puntos virtuales.",
-            R.drawable.ic_pacto_plus),
+            "Te mostramos para qué sirve cada botón. Aquí retas a tus amigos, demuestras lo que hiciste " +
+                "y el grupo decide. Solo se usan puntos virtuales: nunca dinero real.", null),
+        TutorialStep("Tu grupo", "Inicio · arriba",
+            "Aquí ves en qué grupo estás. Tócalo para cambiar de grupo, crear uno o unirte con un código.",
+            TourTarget.GROUP),
+        TutorialStep("Nuevo pacto", "Inicio · Nuevo pacto (o Crear, en la barra de abajo)",
+            "Crea un reto: juego, qué hay que conseguir y fecha límite. Eliges rival o todo el grupo, " +
+                "la recompensa y la fianza en puntos.", TourTarget.NEW_PACT),
         TutorialStep("Por voz", "Inicio · Por voz",
-            "Dicta el reto, por ejemplo \"le apuesto a Toño que le gano 3 partidas de Halo\". " +
-                "La IA arma el borrador y tú lo revisas antes de crearlo.", R.drawable.ic_pacto_mic),
-        TutorialStep("Aceptar y subir evidencia", "Inicio · Tablero de retos",
-            "Tu rival acepta el reto desde el tablero. Al terminar, quien lo cumplió sube una captura " +
-                "o un enlace como evidencia. Antes de guardarse, se revisa que sea apropiada.",
-            R.drawable.ic_pacto_check),
+            "Dicta el reto, por ejemplo \"le gano 3 partidas de Halo a Toño\". La IA arma el borrador " +
+                "y tú lo revisas antes de crearlo.", TourTarget.VOICE),
+        TutorialStep("Ranking", "Inicio · Ranking",
+            "Quién cumple su palabra en tu grupo, la Fama y Los Tramposos.", TourTarget.RANKING),
+        TutorialStep("Tablero de retos", "Inicio · Tablero de retos",
+            "Los pactos de tu grupo. Ahí tu rival acepta el reto y quien lo cumple sube la evidencia: " +
+                "una captura o un enlace.", TourTarget.BOARD),
         TutorialStep("Jurado", "Inicio · Jurado",
-            "Los demás miembros del grupo votan si el reto se cumplió o fue trampa. " +
-                "Se necesitan al menos 3 personas en el grupo para que haya jurado.", R.drawable.ic_pacto_vote),
-        TutorialStep("Explorar e Ideas con IA", "Barra de abajo · Explorar",
-            "Si no se te ocurre nada, toma una idea del día o escribe un juego en \"Ideas con IA\" " +
-                "y la IA te propone 3 retos.", R.drawable.ic_pacto_bolt),
-        TutorialStep("Torneos", "Barra de abajo · Torneos",
-            "Organiza torneos entre grupos con su bracket. Al reportar un resultado con foto, " +
-                "la app lee el marcador para ahorrarte escribirlo.", R.drawable.ic_pacto_trophy),
-        TutorialStep("Avisos y ranking", "Campana de arriba · Inicio · Ranking",
-            "La campana te avisa de retos, votos y resultados. En Ranking ves quién cumple su palabra, " +
-                "la Fama y Los Tramposos.", R.drawable.ic_pacto_bell),
+            "Cuando te toca, votas si el reto se cumplió o fue trampa según la evidencia. " +
+                "Se necesitan al menos 3 personas en el grupo.", TourTarget.JURY),
+        TutorialStep("Avisos", "Campana, arriba",
+            "Te avisa de retos nuevos, votos y resultados. El número dice cuántos no has leído.",
+            TourTarget.BELL),
         TutorialStep("Tu perfil", "Tu avatar, arriba a la derecha",
-            "Cambia tu apodo y avatar, revisa el aviso de privacidad, cierra sesión o elimina tu cuenta. " +
-                "Este tutorial está en Perfil · Cómo usar PactoGG.", R.drawable.ic_pacto_user),
+            "Apodo, avatar, privacidad, cerrar sesión o eliminar cuenta. Este tutorial está en " +
+                "Perfil · Cómo usar PactoGG.", TourTarget.PROFILE),
+        TutorialStep("Explorar e Ideas con IA", "Barra de abajo · Explorar",
+            "Ideas del día y \"Ideas con IA\": escribes un juego y la IA te propone 3 retos.",
+            TourTarget.EXPLORE),
+        TutorialStep("Torneos", "Barra de abajo · Torneos",
+            "Torneos entre grupos con bracket. Al reportar con foto, la app lee el marcador.",
+            TourTarget.TOURNAMENTS),
+        TutorialStep("Grupos", "Barra de abajo · Grupos",
+            "Tus grupos, sus miembros y el código para invitar. ¡Listo, ya puedes jugar!",
+            TourTarget.GROUPS),
     )
 }
 
