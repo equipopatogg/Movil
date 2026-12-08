@@ -8,9 +8,12 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.pactogg.app.R
+import com.pactogg.app.feature.onboarding.TourTarget
+import com.pactogg.app.feature.onboarding.tourTarget
 import kotlinx.coroutines.flow.update
 
 /** Las cinco entradas vienen de la maqueta. Explorar abre ideas locales (PL-06), nunca datos de otras personas. */
@@ -22,11 +25,14 @@ internal fun ConnectedNavigation(route: ConnectedRoute, busy: Boolean, nav: (Con
         R.string.nav_tournaments, R.string.nav_groups)
     val icons = listOf(R.drawable.ic_pacto_home, R.drawable.ic_pacto_bolt, R.drawable.ic_pacto_plus,
         R.drawable.ic_pacto_trophy, R.drawable.ic_pacto_users)
+    val tourTargets = mapOf(ConnectedRoute.EXPLORE to TourTarget.EXPLORE,
+        ConnectedRoute.TOURNAMENTS to TourTarget.TOURNAMENTS, ConnectedRoute.GROUPS to TourTarget.GROUPS)
     NavigationBar(containerColor = MaterialTheme.colorScheme.background,
         windowInsets = WindowInsets(0, 0, 0, 0)) {
         routes.forEachIndexed { index, target ->
             NavigationBarItem(selected = navigationSection(route) == target,
                 enabled = !busy, onClick = { nav(target) },
+                modifier = tourTargets[target]?.let { Modifier.tourTarget(it) } ?: Modifier,
                 icon = { Icon(painterResource(icons[index]), null) },
                 label = { Text(stringResource(labels[index]), style = MaterialTheme.typography.labelSmall) },
                 colors = NavigationBarItemDefaults.colors(

@@ -3,6 +3,7 @@
 Versión semántica en `app/build.gradle.kts` (`appVersionName`); el `versionCode` lo pone CI. Cada versión publicada lleva una etiqueta `vX.Y.Z` en Git. Política completa en `docs/versiones.md`.
 
 ## Sin publicar
+- Tutorial (PL-15): ahora va encima de la app. Oscurece Inicio, resalta el botón real de cada paso con una flecha y una tarjeta que dice para qué sirve (Saltar / Atrás / Siguiente), y recorre de arriba hacia abajo hasta la barra de navegación.
 - Jurado: en la versión de Play (con R8) votar mostraba "Revisa los datos: están incompletos..." y el voto no se enviaba, porque R8 quitaba la clase de la respuesta del voto que la app nunca leía. Ahora la app lee la respuesta y el voto funciona también en la versión de Play.
 - Crear reto: "Revisar reto" dice exactamente qué falta (juego, condición, recompensa, fianza o fecha) y toma la fecha que se ve en pantalla. Antes, al usar una idea sin grupo o al cambiar de grupo, el borrador perdía la fecha aunque se siguiera viendo y salía el error genérico.
 - Retos: el administrador del grupo puede eliminar un reto terminado (cumplido, tramposo, vencido o cancelado) desde Gestionar reto; desaparece del tablero, fama y tramposos sin cambiar puntos (backend CON-10).

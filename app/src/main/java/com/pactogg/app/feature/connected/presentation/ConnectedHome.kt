@@ -36,6 +36,8 @@ import com.pactogg.app.core.designsystem.MakeCard
 import com.pactogg.app.core.designsystem.PageLayout
 import com.pactogg.app.core.designsystem.SectionTitle
 import com.pactogg.app.core.designsystem.statusLabel
+import com.pactogg.app.feature.onboarding.TourTarget
+import com.pactogg.app.feature.onboarding.tourTarget
 import com.pactogg.app.feature.play.presentation.openMatch
 import com.pactogg.app.ui.theme.PactoBackground
 import com.pactogg.app.ui.theme.PactoCyan
@@ -59,7 +61,8 @@ internal fun AppHeader(state: ConnectedState, model: ConnectedViewModel) {
                 Kicker("Tu palabra está en juego")
             }
         }
-        Box(Modifier.padding(end = 10.dp).size(38.dp).clickable(enabled = !state.busy, role = Role.Button) {
+        Box(Modifier.padding(end = 10.dp).size(38.dp).tourTarget(TourTarget.BELL)
+            .clickable(enabled = !state.busy, role = Role.Button) {
             model.navigate(ConnectedRoute.NOTIFICATIONS)
         }, contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.ic_pacto_bell), "Notificaciones", tint = PactoCyan,
@@ -72,7 +75,9 @@ internal fun AppHeader(state: ConnectedState, model: ConnectedViewModel) {
                     style = MaterialTheme.typography.labelSmall)
             }
         }
-        Box(Modifier.clickable(enabled = !state.busy, role = Role.Button) { model.navigate(ConnectedRoute.PROFILE) }) {
+        Box(Modifier.tourTarget(TourTarget.PROFILE).clickable(enabled = !state.busy, role = Role.Button) {
+            model.navigate(ConnectedRoute.PROFILE)
+        }) {
             Initial(state.account?.nickname.orEmpty(), size = 38)
         }
     }
@@ -84,8 +89,10 @@ internal fun ConnectedHome(state: ConnectedState, model: ConnectedViewModel) {
     var guide by rememberSaveable { mutableStateOf(false) }
     val go = { route: ConnectedRoute -> if (!state.busy) model.navigate(route) }
     PageLayout {
-        LinkCard(state.group?.name ?: "Elige tu squad", if (state.group != null) "TU ESPACIO · TOCA PARA CAMBIAR"
-            else "Abre o crea un grupo para jugar", R.drawable.ic_pacto_users) { go(ConnectedRoute.GROUPS) }
+        Box(Modifier.tourTarget(TourTarget.GROUP)) {
+            LinkCard(state.group?.name ?: "Elige tu squad", if (state.group != null) "TU ESPACIO · TOCA PARA CAMBIAR"
+                else "Abre o crea un grupo para jugar", R.drawable.ic_pacto_users) { go(ConnectedRoute.GROUPS) }
+        }
         HeroTitle("Bienvenido a tu tablero", "Juega con ganas.\nCumple tu palabra.",
             "Todo lo que acuerdas con tu squad, en un mismo lugar.")
         HomeShortcuts(go) { tab -> if (!state.busy) model.openStandings(tab) }
@@ -98,8 +105,10 @@ internal fun ConnectedHome(state: ConnectedState, model: ConnectedViewModel) {
             }
         }
         if (state.group != null) {
-            LinkCard("Tablero de retos", "Los pactos de ${state.group.name}", R.drawable.ic_pacto_bolt) {
-                go(ConnectedRoute.BOARD)
+            Box(Modifier.tourTarget(TourTarget.BOARD)) {
+                LinkCard("Tablero de retos", "Los pactos de ${state.group.name}", R.drawable.ic_pacto_bolt) {
+                    go(ConnectedRoute.BOARD)
+                }
             }
             LinkCard("Fama y Los Tramposos", "Los mejores retos y los que el jurado declaró trampa",
                 R.drawable.ic_pacto_shield) { if (!state.busy) model.openStandings("fama") }
@@ -116,8 +125,10 @@ internal fun ConnectedHome(state: ConnectedState, model: ConnectedViewModel) {
             }
         }
         val pending = state.play.pendingVotes.size
-        LinkCard("Jurado", if (pending > 0) "Te toca revisar $pending reto(s)" else "Retos de otros para revisar",
-            R.drawable.ic_pacto_vote, badge = pending.takeIf { it > 0 }?.toString()) { go(ConnectedRoute.JURY) }
+        Box(Modifier.tourTarget(TourTarget.JURY)) {
+            LinkCard("Jurado", if (pending > 0) "Te toca revisar $pending reto(s)" else "Retos de otros para revisar",
+                R.drawable.ic_pacto_vote, badge = pending.takeIf { it > 0 }?.toString()) { go(ConnectedRoute.JURY) }
+        }
         TournamentLink { go(ConnectedRoute.TOURNAMENTS) }
         HowItWorks(guide) { guide = !guide }
     }
@@ -127,15 +138,18 @@ internal fun ConnectedHome(state: ConnectedState, model: ConnectedViewModel) {
 @Composable
 private fun HomeShortcuts(go: (ConnectedRoute) -> Unit, standings: (String) -> Unit) {
     val items = listOf(
-        Shortcut(R.drawable.ic_pacto_plus, "Nuevo pacto", "Crea un reto") { go(ConnectedRoute.CREATE) },
-        Shortcut(R.drawable.ic_pacto_mic, "Por voz", "Díctalo y listo") { go(ConnectedRoute.VOICE) },
-        Shortcut(R.drawable.ic_pacto_trophy, "Ranking", "Rey del grupo") { standings("ranking") },
+        Shortcut(R.drawable.ic_pacto_plus, "Nuevo pacto", "Crea un reto", TourTarget.NEW_PACT) {
+            go(ConnectedRoute.CREATE)
+        },
+        Shortcut(R.drawable.ic_pacto_mic, "Por voz", "Díctalo y listo", TourTarget.VOICE) { go(ConnectedRoute.VOICE) },
+        Shortcut(R.drawable.ic_pacto_trophy, "Ranking", "Rey del grupo", TourTarget.RANKING) { standings("ranking") },
         Shortcut(R.drawable.ic_pacto_users, "Torneos", "Compite") { go(ConnectedRoute.TOURNAMENTS) },
     )
     items.chunked(2).forEach { row ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             row.forEach { item ->
-                MakeCard(Modifier.weight(1f), onClick = item.onClick) {
+                val mark = item.target?.let { Modifier.tourTarget(it) } ?: Modifier
+                MakeCard(Modifier.weight(1f).then(mark), onClick = item.onClick) {
                     Box(Modifier.size(34.dp).background(PactoRaised, RoundedCornerShape(9.dp)),
                         contentAlignment = Alignment.Center) {
                         Icon(painterResource(item.icon), null, tint = PactoCyan, modifier = Modifier.size(19.dp))
@@ -149,7 +163,8 @@ private fun HomeShortcuts(go: (ConnectedRoute) -> Unit, standings: (String) -> U
     }
 }
 
-private class Shortcut(@DrawableRes val icon: Int, val title: String, val copy: String, val onClick: () -> Unit)
+private class Shortcut(@DrawableRes val icon: Int, val title: String, val copy: String,
+    val target: TourTarget? = null, val onClick: () -> Unit)
 
 @Composable
 private fun TournamentLink(onClick: () -> Unit) {
