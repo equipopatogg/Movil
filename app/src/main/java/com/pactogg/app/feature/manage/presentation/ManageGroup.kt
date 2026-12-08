@@ -47,7 +47,7 @@ internal fun GroupSection(state: ConnectedState, loaded: ManageState, manage: Ma
         ReportsCard(group, ui, manage)
         AuditCard(ui)
     }
-    LeaveCard(group, ui, manage)
+    LeaveCard(state, group, ui, manage)
 }
 
 internal fun ManageState.visibleGroup(id: String): ManageState =
@@ -126,12 +126,21 @@ private fun AdminCard(group: Group, ui: ManageState, manage: ManageViewModel) {
 @Composable
 private fun MembersCard(state: ConnectedState, group: Group, ui: ManageState, manage: ManageViewModel) {
     var expel by rememberSaveable { mutableStateOf<String?>(null) }
+    var lead by rememberSaveable { mutableStateOf<String?>(null) }
     expel?.let { target ->
         ActionConfirmation("¿Sacar a esta persona del grupo?",
             "Se cancelan sus retos abiertos y las fianzas regresan. Puede volver con el código.", "Sacar",
             !ui.busy, onConfirm = { manage.removeMember(group.id, target); expel = null }, onDismiss = { expel = null })
     }
     val members = state.social.members.items.filter { it.id != state.account?.id }
+    lead?.let { target ->
+        val name = members.firstOrNull { it.id == target }?.nickname.orEmpty()
+        ActionConfirmation("¿Pasarle el liderazgo a $name?",
+            "Queda como líder del grupo: puede eliminarlo y pasar el liderazgo. Tú sigues como administrador.",
+            "Pasar liderazgo", !ui.busy, onConfirm = { manage.transferOwner(group.id, target); lead = null },
+            onDismiss = { lead = null })
+    }
+    val owner = isOwner(state, ui)
     if (members.isEmpty()) return
     MakeCard {
         Kicker("Miembros", PactoCyan)
@@ -142,6 +151,7 @@ private fun MembersCard(state: ConnectedState, group: Group, ui: ManageState, ma
                 val promote = member.role != "admin"
                 MakeButton(if (promote) "Hacer administrador" else "Quitar administrador", ButtonKind.Ghost,
                     enabled = !ui.busy) { manage.setRole(group.id, member.id, if (promote) "admin" else "member") }
+                if (owner) MakeButton("Pasar liderazgo", ButtonKind.Ghost, enabled = !ui.busy) { lead = member.id }
                 MakeButton("Sacar del grupo", ButtonKind.Ghost, enabled = !ui.busy, icon = null) { expel = member.id }
             }
         }
@@ -184,9 +194,11 @@ private fun AuditCard(ui: ManageState) {
 }
 
 @Composable
-private fun LeaveCard(group: Group, ui: ManageState, manage: ManageViewModel) {
+private fun LeaveCard(state: ConnectedState, group: Group, ui: ManageState, manage: ManageViewModel) {
     var confirm by rememberSaveable { mutableStateOf<String?>(null) }
-    confirm?.let { action ->
+    if (confirm == "leave" && isOwner(state, ui)) {
+        HeirDialog(state, group, ui, manage) { confirm = null }
+    } else confirm?.let { action ->
         val deleting = action == "delete"
         ActionConfirmation(if (deleting) "¿Eliminar el grupo?" else "¿Salir del grupo?",
             if (deleting) "Solo el creador puede hacerlo. Se cierran los retos y las fianzas regresan."

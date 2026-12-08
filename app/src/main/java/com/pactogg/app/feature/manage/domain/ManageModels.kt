@@ -3,7 +3,8 @@ package com.pactogg.app.feature.manage.domain
 /** Modelos de la gestión (spec PL-16). Solo lo que se muestra: sin correos ni datos de otras personas. */
 data class Membership(val role: String, val points: Int)
 
-data class GroupSettingsInfo(val name: String, val inviteCode: String, val inviteActive: Boolean, val jurors: Int)
+data class GroupSettingsInfo(val name: String, val inviteCode: String, val inviteActive: Boolean, val jurors: Int,
+    val ownerId: String = "")
 
 data class MemberRow(val userId: String, val nickname: String, val role: String, val points: Int)
 

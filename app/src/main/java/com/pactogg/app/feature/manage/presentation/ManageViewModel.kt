@@ -126,7 +126,9 @@ class ManageViewModel @Inject constructor(
         val admin = membership.role == "admin"
         val audit = if (admin) repo.audit(groupId) else emptyList()
         val reports = if (admin) repo.reports(groupId) else emptyList()
-        mutable.update { it.copy(loadedGroupId = groupId, membership = membership, points = points,
+        // MEM-07: quién es el creador, para ofrecerle pasar el liderazgo.
+        val info = if (admin) repo.groupInfo(groupId) else null
+        mutable.update { it.copy(loadedGroupId = groupId, membership = membership, points = points, groupInfo = info,
             pointsRanking = ranking,
             tournaments = tournaments, audit = audit, reports = reports) }
     }
@@ -153,6 +155,18 @@ class ManageViewModel @Inject constructor(
 
     fun removeMember(groupId: String, userId: String) = perform("Miembro fuera del grupo. Sus fianzas regresaron.") {
         repo.removeMember(groupId, userId)
+    }
+
+    fun transferOwner(groupId: String, userId: String) = perform("Le pasaste el liderazgo del grupo.") {
+        val info = repo.transferOwner(groupId, userId)
+        mutable.update { it.copy(groupInfo = info) }
+    }
+
+    /** MEM-07: el creador elige quién se queda de líder y sale en el mismo paso. */
+    fun leaveAsOwner(groupId: String, heirId: String) = perform("Le pasaste el liderazgo y saliste del grupo.") {
+        repo.transferOwner(groupId, heirId)
+        repo.leaveGroup(groupId)
+        mutable.update { it.copy(closed = true) }
     }
 
     fun leaveGroup(groupId: String) = perform("Saliste del grupo.") {

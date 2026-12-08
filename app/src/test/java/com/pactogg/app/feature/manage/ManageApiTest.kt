@@ -40,6 +40,21 @@ class ManageApiTest {
         }
     }
 
+    @Test fun PL_16_leaderReadsOwnerAndPassesLeadership() = runBlocking {
+        ApiTestFixture().use { f ->
+            f.prepare()
+            fun reply(data: String) = f.server.enqueue(ApiTestFixture.json(ApiTestFixture.envelope(data)))
+            reply("""{"name":"Escuadra","invite_code":"ABC123","owner_id":"$GroupId","settings":{"jurors":3}}""")
+            assertEquals(GroupId, f.manage.groupInfo(GroupId).ownerId)
+            f.server.takeRequest().route("GET", "/api/v1/groups/$GroupId")
+            reply("""{"name":"Escuadra","invite_code":"ABC123","owner_id":"$OtherId","settings":{"jurors":3}}""")
+            assertEquals(OtherId, f.manage.transferOwner(GroupId, OtherId).ownerId)
+            val request = f.server.takeRequest()
+            request.route("POST", "/api/v1/groups/$GroupId/owner")
+            assertEquals("""{"user_id":"$OtherId"}""", request.body.readUtf8())
+        }
+    }
+
     @Test fun PL_16_publicProfileAndAchievementsMapTheSelectedMember() = runBlocking {
         ApiTestFixture().use { f ->
             f.prepare()
