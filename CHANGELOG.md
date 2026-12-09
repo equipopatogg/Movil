@@ -3,6 +3,9 @@
 Versión semántica en `app/build.gradle.kts` (`appVersionName`); el `versionCode` lo pone CI. Cada versión publicada lleva una etiqueta `vX.Y.Z` en Git. Política completa en `docs/versiones.md`.
 
 ## Sin publicar
+- Gestionar grupo no cargaba ("No pudimos comprobar el resultado"): el ranking de puntos llega como lista y la app esperaba `{"items"}`. Ahora acepta las dos formas, y si una lista complementaria falla la pantalla igual carga.
+- Pasar liderazgo (MEM-07): botón "Pasar liderazgo" en Zona delicada para el líder; si el servidor responde `OWNER_CANNOT_LEAVE` al salir, se abre el selector de a quién dejarle el grupo en lugar del error.
+- Miembros: "Desbloquear" solo aparece con quien bloqueaste (`GET /users/me/blocks`); con los demás sale "Bloquear".
 - Grupos (MEM-07): el líder (quien creó el grupo) ya puede salir: "Salir del grupo" le pide a quién dejarle el liderazgo y sale en el mismo paso. En Miembros tiene "Pasar liderazgo" para dárselo a alguien sin salir.
 - Retos (CON-10): el administrador ve "Eliminar reto" en cualquier estado, también en votación o en curso; si sigue activo se cancela y la fianza regresa.
 - Tutorial (PL-15): onboarding tipo "coach mark" encima de la app. Oscurece Inicio, un círculo de luz se mueve de botón en botón y el texto explica para qué sirve cada uno; se avanza tocando la pantalla y "SALTAR" lo cierra.

@@ -196,8 +196,9 @@ private fun AuditCard(ui: ManageState) {
 @Composable
 private fun LeaveCard(state: ConnectedState, group: Group, ui: ManageState, manage: ManageViewModel) {
     var confirm by rememberSaveable { mutableStateOf<String?>(null) }
-    if (confirm == "leave" && isOwner(state, ui)) {
-        HeirDialog(state, group, ui, manage) { confirm = null }
+    val ownerLeaving = confirm == "leave" && isOwner(state, ui)
+    if (ui.chooseHeir || ownerLeaving || confirm == "lead") {
+        HeirDialog(state, group, ui, manage, leave = confirm != "lead") { confirm = null; manage.dismissHeir() }
     } else confirm?.let { action ->
         val deleting = action == "delete"
         ActionConfirmation(if (deleting) "¿Eliminar el grupo?" else "¿Salir del grupo?",
@@ -211,6 +212,10 @@ private fun LeaveCard(state: ConnectedState, group: Group, ui: ManageState, mana
     }
     MakeCard(accent = PactoOrange) {
         Kicker("Zona delicada", PactoOrange)
+        // MEM-07: el líder (quien creó el grupo) puede dejarle el grupo a otra persona.
+        if (isOwner(state, ui)) {
+            MakeButton("Pasar liderazgo", ButtonKind.Ghost, enabled = !ui.busy, icon = null) { confirm = "lead" }
+        }
         MakeButton("Salir del grupo", ButtonKind.Ghost, enabled = !ui.busy, icon = null) { confirm = "leave" }
         if (ui.membership?.role == "admin") {
             MakeButton("Eliminar grupo", ButtonKind.Ghost, enabled = !ui.busy, icon = null) { confirm = "delete" }

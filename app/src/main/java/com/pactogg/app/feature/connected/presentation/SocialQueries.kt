@@ -61,7 +61,10 @@ fun ConnectedViewModel.loadMembers(more: Boolean = false) {
     perform {
         val page = socials.members(group.id, current.social.memberQuery.trim(),
             current.social.members.cursor.takeIf { more })
-        mutable.update { it.copy(social = it.social.copy(
+        // REP-06: a quién bloqueé, para mostrar Bloquear o Desbloquear según corresponda.
+        val blocked = if (more) current.play.blocked else runCatching { play.blockedUsers() }
+            .getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it else current.play.blocked }
+        mutable.update { it.copy(play = it.play.copy(blocked = blocked), social = it.social.copy(
             members = current.social.members.merge(page, more) { item -> item.id })) }
     }
 }

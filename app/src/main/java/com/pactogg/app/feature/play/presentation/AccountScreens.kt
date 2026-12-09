@@ -86,13 +86,15 @@ fun ConnectedViewModel.reportMember(member: Member, reason: String) {
 /** ID 153: bloquea a otra persona; ya no podrán retarse entre sí. */
 fun ConnectedViewModel.blockMember(member: Member) = perform {
     play.blockUser(member.id)
-    mutable.update { it.copy(notice = "Bloqueaste a ${member.nickname}. Ya no podrán retarse entre ustedes.") }
+    mutable.update { it.copy(play = it.play.copy(blocked = it.play.blocked + member.id),
+        notice = "Bloqueaste a ${member.nickname}. Ya no podrán retarse entre ustedes.") }
 }
 
 /** REP-06: quita el bloqueo; vuelven a poder retarse. */
 fun ConnectedViewModel.unblockMember(member: Member) = perform {
     play.unblockUser(member.id)
-    mutable.update { it.copy(notice = "Desbloqueaste a ${member.nickname}. Ya pueden volver a retarse.") }
+    mutable.update { it.copy(play = it.play.copy(blocked = it.play.blocked - member.id),
+        notice = "Desbloqueaste a ${member.nickname}. Ya pueden volver a retarse.") }
 }
 
 /** Selector de avatar del perfil: tres colores como en la maqueta. */
@@ -146,7 +148,7 @@ fun DeleteAccountCard(state: ConnectedState, model: ConnectedViewModel) {
 
 /** Reportar o bloquear a un miembro desde la lista del grupo. */
 @Composable
-fun MemberSafety(member: Member, busy: Boolean, model: ConnectedViewModel) {
+fun MemberSafety(member: Member, busy: Boolean, blocked: Boolean, model: ConnectedViewModel) {
     var reporting by rememberSaveable(member.id) { mutableStateOf(false) }
     var blocking by rememberSaveable(member.id) { mutableStateOf(false) }
     var unblocking by rememberSaveable(member.id) { mutableStateOf(false) }
@@ -155,15 +157,19 @@ fun MemberSafety(member: Member, busy: Boolean, model: ConnectedViewModel) {
         TextButton(onClick = { reporting = !reporting; blocking = false; unblocking = false }, enabled = !busy) {
             Text("Reportar")
         }
-        TextButton(onClick = { blocking = !blocking; reporting = false; unblocking = false }, enabled = !busy) {
-            Text("Bloquear")
-        }
-        TextButton(onClick = { unblocking = !unblocking; reporting = false; blocking = false }, enabled = !busy) {
-            Text("Desbloquear")
+        // Solo una de las dos: Desbloquear aparece únicamente con quien ya bloqueaste.
+        if (blocked) {
+            TextButton(onClick = { unblocking = !unblocking; reporting = false; blocking = false }, enabled = !busy) {
+                Text("Desbloquear")
+            }
+        } else {
+            TextButton(onClick = { blocking = !blocking; reporting = false; unblocking = false }, enabled = !busy) {
+                Text("Bloquear")
+            }
         }
     }
     if (unblocking) {
-        Text("Si lo habías bloqueado, podrán volver a retarse.", style = MaterialTheme.typography.bodySmall)
+        Text("Lo bloqueaste. Si lo desbloqueas, podrán volver a retarse.", style = MaterialTheme.typography.bodySmall)
         MakeButton("Desbloquear a ${member.nickname}", ButtonKind.Ghost, enabled = !busy, icon = null) {
             unblocking = false
             model.unblockMember(member)

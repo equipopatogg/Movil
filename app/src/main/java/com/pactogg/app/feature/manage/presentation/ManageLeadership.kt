@@ -27,32 +27,37 @@ internal fun isOwner(state: ConnectedState, ui: ManageState): Boolean =
 /** MEM-07: el líder no puede irse sin dejar a alguien a cargo; elige a quién y sale en el mismo paso. */
 @Composable
 internal fun HeirDialog(state: ConnectedState, group: Group, ui: ManageState, manage: ManageViewModel,
-    onDismiss: () -> Unit) {
-    val members = state.social.members.items.filter { it.id != state.account?.id }
+    leave: Boolean, onDismiss: () -> Unit) {
+    // Miembros de la lista del grupo; si no se abrió, los del ranking de puntos (también son todos los miembros).
+    val members = state.social.members.items.map { it.id to it.nickname }
+        .ifEmpty { ui.pointsRanking.map { it.userId to it.nickname } }
+        .filter { it.first != state.account?.id }.distinctBy { it.first }
     var heir by rememberSaveable { mutableStateOf<String?>(null) }
     AlertDialog(onDismissRequest = { if (!ui.busy) onDismiss() },
-        title = { Text("¿A quién le dejas el grupo?") },
+        title = { Text(if (leave) "¿A quién le dejas el grupo?" else "¿A quién le pasas el liderazgo?") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Eres el líder. Elige quién se queda a cargo; después sales del grupo, tus retos abiertos se " +
-                    "cancelan y tus fianzas regresan.", style = MaterialTheme.typography.bodySmall)
+                Text(if (leave) "Eres el líder. Elige quién se queda a cargo; después sales del grupo, tus retos " +
+                    "abiertos se cancelan y tus fianzas regresan."
+                else "Esa persona queda como líder: podrá eliminar el grupo y pasar el liderazgo. Tú sigues como " +
+                    "administrador.", style = MaterialTheme.typography.bodySmall)
                 if (members.isEmpty()) {
-                    Text("No hay nadie más en el grupo. Si quieres irte, elimina el grupo.",
+                    Text("No hay nadie más en el grupo para dejarle el liderazgo.",
                         style = MaterialTheme.typography.bodySmall)
                 }
-                members.forEach { member ->
-                    MakeButton(if (heir == member.id) "✓ ${member.nickname}" else member.nickname,
-                        if (heir == member.id) ButtonKind.Primary else ButtonKind.Ghost, enabled = !ui.busy) {
-                        heir = member.id
+                members.forEach { (id, nickname) ->
+                    MakeButton(if (heir == id) "✓ $nickname" else nickname,
+                        if (heir == id) ButtonKind.Primary else ButtonKind.Ghost, enabled = !ui.busy) {
+                        heir = id
                     }
                 }
             }
         },
         confirmButton = {
             TextButton(enabled = !ui.busy && heir != null, onClick = {
-                heir?.let { manage.leaveAsOwner(group.id, it) }
+                heir?.let { if (leave) manage.leaveAsOwner(group.id, it) else manage.transferOwner(group.id, it) }
                 onDismiss()
-            }) { Text("Pasar y salir") }
+            }) { Text(if (leave) "Pasar y salir" else "Pasar liderazgo") }
         },
         dismissButton = { TextButton(enabled = !ui.busy, onClick = onDismiss) { Text("Cancelar") } })
 }

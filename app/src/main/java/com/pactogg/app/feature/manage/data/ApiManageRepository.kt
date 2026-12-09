@@ -151,8 +151,12 @@ class ApiManageRepository(private val api: ManageApi, private val sessions: Sess
         MyPoints(body.number("balance"), body.array("movements").map { it.movement() })
     }
 
+    // El servidor responde la lista directa en "data"; antes se esperaba {"items": [...]} y "Gestionar grupo"
+    // fallaba completo con "No pudimos comprobar el resultado". Se aceptan las dos formas.
     suspend fun pointsRanking(groupId: String): List<PointsRankRow> =
-        read { api.pointsRanking(it, id(groupId)) }.obj().array("items").map {
+        read { api.pointsRanking(it, id(groupId)) }.let { data ->
+            if (data is JsonArray) data.rows() else data.obj().array("items")
+        }.map {
             PointsRankRow(it.number("position"), it.text("user_id"), it.text("nickname"), it.number("points_balance"))
         }
 

@@ -37,6 +37,10 @@ class ManageApiTest {
             reply("""{"items":[{"position":3}]}""")
             assertEquals(3, f.manage.pointsRanking(GroupId).single().position)
             f.server.takeRequest().route("GET", "/api/v1/groups/$GroupId/points/ranking")
+            // Forma real del servidor: la lista directa en "data".
+            reply("""[{"position":1,"user_id":"$OtherId","nickname":"Rival","points_balance":90}]""")
+            assertEquals("Rival", f.manage.pointsRanking(GroupId).single().nickname)
+            f.server.takeRequest().route("GET", "/api/v1/groups/$GroupId/points/ranking")
         }
     }
 

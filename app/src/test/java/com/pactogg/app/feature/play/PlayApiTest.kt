@@ -230,6 +230,16 @@ class PlayApiTest {
         }
     }
 
+    @Test fun PL_09_blockedListDecidesWhoShowsUnblock() = runBlocking {
+        ApiTestFixture().use { f ->
+            f.prepare()
+            f.server.enqueue(ApiTestFixture.json(ApiTestFixture.envelope("""["$OtherId"]""")))
+            assertEquals(setOf(OtherId), f.play.blockedUsers())
+            val request = f.server.takeRequest()
+            assertEquals("GET", request.method); assertEquals("/api/v1/users/me/blocks", request.path)
+        }
+    }
+
     @Test fun PL_09_unblockAndReportEvidenceUseServerRoutes() = runBlocking {
         ApiTestFixture().use { f ->
             f.prepare()

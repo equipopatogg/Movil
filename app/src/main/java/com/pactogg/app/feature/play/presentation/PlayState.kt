@@ -38,6 +38,8 @@ data class PlayState(
     val voteComment: String = "",
     val voteKey: String? = null,
     val confirmVote: Boolean = false,
+    // Personas que bloqueé (REP-06)
+    val blocked: Set<String> = emptySet(),
     // Avisos
     val notices: List<Notice> = emptyList(),
     val noticesLoaded: Boolean = false,
