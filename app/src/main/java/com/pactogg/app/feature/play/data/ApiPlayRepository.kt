@@ -241,6 +241,9 @@ class ApiPlayRepository(private val api: PlayApi, private val sessions: SessionM
         sessions.authorized { api.unblock(it, id) }.noContent(204)
     }
 
+    override suspend fun blockedUsers(): Set<String> =
+        sessions.authorized(readOnly = true) { api.blocks(it) }.checked(200).data.map(::checkId).toSet()
+
     /** REP-01 con target_type=evidence: lo revisa el administrador del grupo. */
     override suspend fun reportEvidence(groupId: String, evidenceId: String, reason: String) {
         require(EvidenceReportReasons.any { it.second == reason })

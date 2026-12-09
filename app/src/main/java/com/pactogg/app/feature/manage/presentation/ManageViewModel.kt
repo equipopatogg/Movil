@@ -2,6 +2,7 @@ package com.pactogg.app.feature.manage.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pactogg.app.core.network.ApiFailure
 import com.pactogg.app.core.session.SessionManager
 import com.pactogg.app.core.session.changePassword
 import com.pactogg.app.feature.connected.presentation.userMessage
@@ -36,6 +37,8 @@ data class ManageState(
     val busy: Boolean = false,
     val error: String? = null,
     val notice: String? = null,
+    /** MEM-07: el servidor dijo que eres el líder; hay que elegir a quién dejarle el grupo antes de salir. */
+    val chooseHeir: Boolean = false,
     // Cuenta
     val prefs: PushPreferences? = null,
     val profile: PublicProfile? = null,
@@ -64,6 +67,14 @@ class ManageViewModel @Inject constructor(
 ) : ViewModel() {
     private val mutable = MutableStateFlow(ManageState())
     val state = mutable.asStateFlow()
+
+    private suspend fun <T> optional(fallback: T, block: suspend () -> T): T = try {
+        block()
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Exception) {
+        fallback
+    }
 
     private fun perform(success: String? = null, block: suspend () -> Unit) {
         if (mutable.value.busy) return
@@ -121,13 +132,14 @@ class ManageViewModel @Inject constructor(
     fun loadGroup(groupId: String) = perform {
         val membership = repo.myMembership(groupId)
         val points = repo.myPoints(groupId)
-        val ranking = repo.pointsRanking(groupId)
-        val tournaments = repo.groupTournaments(groupId)
+        // Lo demás es complementario: si una lista falla, la pantalla igual carga (membresía, liderazgo y salir).
+        val ranking = optional(emptyList()) { repo.pointsRanking(groupId) }
+        val tournaments = optional(emptyList()) { repo.groupTournaments(groupId) }
         val admin = membership.role == "admin"
-        val audit = if (admin) repo.audit(groupId) else emptyList()
-        val reports = if (admin) repo.reports(groupId) else emptyList()
+        val audit = if (admin) optional(emptyList()) { repo.audit(groupId) } else emptyList()
+        val reports = if (admin) optional(emptyList()) { repo.reports(groupId) } else emptyList()
         // MEM-07: quién es el creador, para ofrecerle pasar el liderazgo.
-        val info = if (admin) repo.groupInfo(groupId) else null
+        val info = if (admin) optional(null) { repo.groupInfo(groupId) } else null
         mutable.update { it.copy(loadedGroupId = groupId, membership = membership, points = points, groupInfo = info,
             pointsRanking = ranking,
             tournaments = tournaments, audit = audit, reports = reports) }
@@ -169,10 +181,19 @@ class ManageViewModel @Inject constructor(
         mutable.update { it.copy(closed = true) }
     }
 
-    fun leaveGroup(groupId: String) = perform("Saliste del grupo.") {
-        repo.leaveGroup(groupId)
-        mutable.update { it.copy(closed = true) }
+    fun leaveGroup(groupId: String) = perform {
+        try {
+            repo.leaveGroup(groupId)
+        } catch (failure: ApiFailure) {
+            // Si no sabíamos que eres el líder, se abre el selector en lugar de mostrar un error.
+            if (failure.code != "OWNER_CANNOT_LEAVE") throw failure
+            mutable.update { it.copy(chooseHeir = true) }
+            return@perform
+        }
+        mutable.update { it.copy(closed = true, notice = "Saliste del grupo.") }
     }
+
+    fun dismissHeir() = mutable.update { it.copy(chooseHeir = false) }
 
     fun deleteGroup(groupId: String) = perform("Grupo eliminado.") {
         repo.deleteGroup(groupId)

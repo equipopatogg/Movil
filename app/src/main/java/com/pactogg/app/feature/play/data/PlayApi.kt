@@ -149,6 +149,9 @@ interface PlayApi {
     @POST("api/v1/users/{id}/block")
     suspend fun block(@Header(Auth) bearer: String, @Path("id") id: String): Response<Unit>
 
+    @GET("api/v1/users/me/blocks")
+    suspend fun blocks(@Header(Auth) bearer: String): Response<PlayEnvelope<List<String>>>
+
     @DELETE("api/v1/users/{id}/block")
     suspend fun unblock(@Header(Auth) bearer: String, @Path("id") id: String): Response<Unit>
 

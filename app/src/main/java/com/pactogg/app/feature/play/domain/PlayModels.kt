@@ -123,5 +123,7 @@ interface PlayRepository {
     suspend fun reportUser(groupId: String, userId: String, reason: String)
     suspend fun blockUser(userId: String)
     suspend fun unblockUser(userId: String)
+    /** REP-06: ids de las personas que bloqueé (para mostrar "Desbloquear" solo con ellas). */
+    suspend fun blockedUsers(): Set<String>
     suspend fun reportEvidence(groupId: String, evidenceId: String, reason: String)
 }

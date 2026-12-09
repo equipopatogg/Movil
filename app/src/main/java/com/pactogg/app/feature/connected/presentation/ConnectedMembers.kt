@@ -55,7 +55,7 @@ fun ConnectedMembers(state: ConnectedState, model: ConnectedViewModel) {
                             model.targetMember(member.id)
                             model.navigate(ConnectedRoute.CREATE)
                         }
-                        MemberSafety(member, state.busy, model)
+                        MemberSafety(member, state.busy, member.id in state.play.blocked, model)
                     }
                 }
             }
